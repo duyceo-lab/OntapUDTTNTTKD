@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ôn tập UDTTNTTKD (INFO6011) - TMU | 200 Câu Trắc Nghiệm & Mindmap</title>
+  <title>Ôn tập UDTTNTTKD (INFO6011) - TMU | Tự Động Chấm Điểm, Hẹn Giờ &amp; Thuật Ngữ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -14,6 +14,8 @@
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseRed { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    .timer-warning { animation: pulseRed 1s infinite; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -27,10 +29,13 @@
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg leading-tight">Ôn tập Ứng dụng TTNT trong Kinh doanh (INFO6011)</h1>
-          <p class="text-xs text-sky-100">Trường Đại học Thương mại (TMU) • Bộ môn Tin học • 200 Câu &amp; Mindmap chuẩn nguồn</p>
+          <p class="text-xs text-sky-100">Trường Đại học Thương mại (TMU) • Tự chấm điểm • Hẹn giờ tự động • Giải thích trực tiếp • Thuật ngữ Anh-Việt</p>
         </div>
       </div>
       <div class="flex items-center gap-2 text-xs">
+        <div id="global-timer-pill" class="hidden items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 text-amber-100 px-3 py-1.5 rounded-full font-bold font-mono">
+          ⏱ <span id="global-timer-text">00:00</span>
+        </div>
         <span id="progress-badge" class="bg-white/15 border border-white/20 px-3 py-1.5 rounded-full font-medium">
           Đã làm: 0/200 • Đúng: 0
         </span>
@@ -46,13 +51,13 @@
         🧠 Mindmap Chi Tiết
       </button>
       <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-sky-100 hover:bg-white/10 whitespace-nowrap">
-        📝 Phần 1: Tự luyện (200 câu)
+        📝 Tự Luyện &amp; Thi Thử (200 câu)
+      </button>
+      <button onclick="switchTab('glossary')" id="tab-glossary" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-sky-100 hover:bg-white/10 whitespace-nowrap">
+        📖 Thuật Ngữ Tiếng Anh
       </button>
       <button onclick="switchTab('answerkey')" id="tab-answerkey" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-sky-100 hover:bg-white/10 whitespace-nowrap">
-        ⚡ Phần 2: Bảng Đáp Án Nhanh
-      </button>
-      <button onclick="switchTab('explanations')" id="tab-explanations" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg text-sky-100 hover:bg-white/10 whitespace-nowrap">
-        💡 Phần 3: Giải Thích Chi Tiết
+        ⚡ Bảng Đáp Án Nhanh
       </button>
     </div>
   </header>
@@ -64,22 +69,22 @@
     <section id="view-dashboard" class="view-section fade-in space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Tổng số câu hỏi</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Ngân hàng câu hỏi</div>
           <div class="text-3xl font-extrabold text-[#0f2b5b] mt-1">200 câu</div>
-          <div class="text-xs text-emerald-600 font-medium mt-1">50 câu / chương (Đủ 4 chương)</div>
+          <div class="text-xs text-emerald-600 font-medium mt-1">50 câu / chương • Xáo trộn A-D</div>
         </div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Cấu trúc học phần</div>
-          <div class="text-3xl font-extrabold text-sky-600 mt-1">3 Tín chỉ</div>
-          <div class="text-xs text-slate-500 mt-1">15 LT • 60 TH • 75 Tự học</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Thuật ngữ tiếng Anh</div>
+          <div class="text-3xl font-extrabold text-sky-600 mt-1" id="dash-glossary-count">0</div>
+          <div class="text-xs text-slate-500 mt-1">Kèm nghĩa &amp; ngữ cảnh INFO6011</div>
         </div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Thi kết thúc HP</div>
-          <div class="text-3xl font-extrabold text-amber-600 mt-1">60%</div>
-          <div class="text-xs text-slate-500 mt-1">Trắc nghiệm trên máy tính</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Lần thi gần nhất</div>
+          <div class="text-3xl font-extrabold text-amber-600 mt-1" id="dash-last-score">--</div>
+          <div class="text-xs text-slate-500 mt-1">Thang điểm 10 tự động chấm</div>
         </div>
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Tiến độ của bạn</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Tiến độ tích lũy</div>
           <div id="dash-accuracy" class="text-3xl font-extrabold text-emerald-600 mt-1">0%</div>
           <div id="dash-done" class="text-xs text-slate-500 mt-1">0 / 200 câu đã trả lời</div>
         </div>
@@ -87,22 +92,22 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#0f2b5b] mb-3">Phân bổ 4 Chương theo tài liệu nguồn</h2>
+          <h2 class="text-lg font-bold text-[#0f2b5b] mb-3">Phân bổ &amp; Tiến độ theo 4 Chương</h2>
           <div class="space-y-3" id="chapter-stats-container"></div>
         </div>
 
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold text-[#0f2b5b] mb-3">Nguyên tắc biên soạn (Chống bịa 100%)</h2>
+          <h2 class="text-lg font-bold text-[#0f2b5b] mb-3">Tính năng nâng cấp mới</h2>
           <ul class="space-y-2.5 text-sm text-slate-600">
-            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Mọi câu hỏi và đáp án chỉ dựa trên <b>tài liệu nguồn INFO6011 (TMU)</b> đã cung cấp.</span></li>
-            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Đầy đủ <b>3 mức độ</b>: Nhận biết (NB), Thông hiểu (TH), Vận dụng (VD).</span></li>
-            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><b>Phong cách nhiễu khoa học</b>: đúng thuật ngữ trong bài nhưng sai điều kiện, đảo ngược quan hệ, nhầm công thức/mốc pháp lý.</span></li>
-            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Mỗi câu đều gắn <b>mục/chương nguồn</b>, <b>bẫy ở phương án sai</b> và <b>mẹo nhớ nhanh</b>.</span></li>
+            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><b>Tự động chấm điểm &amp; Hẹn giờ tự động:</b> Chọn thời gian làm bài (15/30/45/60 phút), đồng hồ đếm ngược và tự động nộp bài, chấm điểm thang 10 khi hết giờ.</span></li>
+            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><b>Giải thích ngay bên dưới đáp án:</b> Hiện tức thì lý do đúng, bẫy ở phương án nhiễu, mẹo nhớ và nguồn trích dẫn.</span></li>
+            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><b>Xáo trộn ngẫu nhiên toàn diện:</b> Xáo trộn cả thứ tự câu hỏi và thứ tự 4 đáp án A, B, C, D cho từng chương mỗi lượt luyện.</span></li>
+            <li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><b>Từ điển thuật ngữ tiếng Anh:</b> Tổng hợp các thuật ngữ AI, Big Data, Power BI, Prompt, Đánh giá mô hình (Accuracy, Precision, Recall, F1, AUC-ROC, DBI, at rest/in transit...).</span></li>
           </ul>
           <div class="mt-5 flex flex-wrap gap-2">
-            <button onclick="switchTab('mindmap')" class="px-4 py-2 rounded-xl bg-[#0f2b5b] text-white text-sm font-semibold hover:bg-[#1a438a] transition">Mở Mindmap Chi Tiết</button>
-            <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition">Bắt đầu làm bài (200 câu)</button>
-            <button onclick="resetProgress()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Làm mới tiến độ</button>
+            <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition">Vào Thi Thử / Tự Luyện</button>
+            <button onclick="switchTab('glossary')" class="px-4 py-2 rounded-xl bg-[#0f2b5b] text-white text-sm font-semibold hover:bg-[#1a438a] transition">Tra cứu Thuật ngữ Tiếng Anh</button>
+            <button onclick="resetProgress()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Xóa tiến độ</button>
           </div>
         </div>
       </div>
@@ -113,7 +118,7 @@
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-[#0f2b5b]">Sơ đồ tư duy chi tiết toàn học phần (INFO6011)</h2>
-          <p class="text-xs text-slate-500">Bao gồm mục lớn → mục con → ý chính, công thức, văn bản pháp lý &amp; thuật toán theo đúng tài liệu gốc.</p>
+          <p class="text-xs text-slate-500">Mục lớn → Mục con → Ý chính, công thức, văn bản pháp lý &amp; thuật toán bám sát tài liệu gốc.</p>
         </div>
         <div class="flex gap-2">
           <button onclick="expandAllMindmap(true)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">Mở rộng tất cả</button>
@@ -123,41 +128,97 @@
       <div id="mindmap-root" class="space-y-4"></div>
     </section>
 
-    <!-- QUIZ (PART 1) -->
+    <!-- QUIZ & AUTO-GRADER -->
     <section id="view-quiz" class="view-section hidden fade-in space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="quiz-chapter-filter" onchange="renderQuiz()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
-            <option value="all">Tất cả 4 chương (200 câu)</option>
-            <option value="1">Chương 1: Tổng quan TTNT (50 câu)</option>
-            <option value="2">Chương 2: Power BI &amp; Trực quan hóa (50 câu)</option>
-            <option value="3">Chương 3: Công cụ AI, Prompt &amp; Đánh giá (50 câu)</option>
-            <option value="4">Chương 4: Ứng dụng AI trong KD (50 câu)</option>
-          </select>
-          <select id="quiz-level-filter" onchange="renderQuiz()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
-            <option value="all">Mọi mức độ</option>
-            <option value="NB">Nhận biết (NB)</option>
-            <option value="TH">Thông hiểu (TH)</option>
-            <option value="VD">Vận dụng (VD)</option>
-          </select>
+      <!-- Control Bar -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="quiz-chapter-filter" onchange="prepareQuizSession(true)" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
+              <option value="all">Tất cả 4 chương (200 câu)</option>
+              <option value="1">Chương 1: Tổng quan TTNT (50 câu)</option>
+              <option value="2">Chương 2: Power BI &amp; Trực quan hóa (50 câu)</option>
+              <option value="3">Chương 3: Công cụ AI, Prompt &amp; Đánh giá (50 câu)</option>
+              <option value="4">Chương 4: Ứng dụng AI trong KD (50 câu)</option>
+            </select>
+            <select id="quiz-level-filter" onchange="prepareQuizSession(true)" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
+              <option value="all">Mọi mức độ</option>
+              <option value="NB">Nhận biết (NB)</option>
+              <option value="TH">Thông hiểu (TH)</option>
+              <option value="VD">Vận dụng (VD)</option>
+            </select>
+            <select id="quiz-timer-select" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
+              <option value="0">⏱ Không giới hạn giờ</option>
+              <option value="15">⏱ Đếm ngược 15 phút</option>
+              <option value="30" selected>⏱ Đếm ngược 30 phút</option>
+              <option value="45">⏱ Đếm ngược 45 phút</option>
+              <option value="60">⏱ Đếm ngược 60 phút</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="startTimer()" id="btn-start-timer" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">▶ Bắt đầu tính giờ</button>
+            <button onclick="prepareQuizSession(true)" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition">🔀 Xáo trộn lại đề &amp; đáp án</button>
+            <button onclick="submitAndGrade()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-sm">✅ Nộp bài &amp; Tự động chấm</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-medium text-slate-600 flex items-center gap-1.5 cursor-pointer bg-slate-100 px-3 py-2 rounded-xl">
-            <input type="checkbox" id="toggle-instant-feedback" onchange="renderQuiz()" class="rounded text-sky-600" />
-            Hiện đúng/sai ngay khi chọn
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <label class="font-medium text-slate-600 flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
+            <input type="checkbox" id="toggle-instant-feedback" checked onchange="renderQuiz()" class="rounded text-sky-600" />
+            Hiện đáp án &amp; giải thích ngay bên dưới khi chọn
           </label>
-          <button onclick="shuffleCurrentQuiz()" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100">🔀 Xáo trộn</button>
+          <div class="flex items-center gap-3 text-slate-600 font-medium">
+            <span>Hiển thị: <b id="quiz-count-label">200</b> câu</span>
+            <span id="timer-display" class="font-mono font-bold text-[#0f2b5b] bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">⏱ 30:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Banner (Shown after Auto-Grade) -->
+      <div id="result-banner" class="hidden bg-gradient-to-r from-[#0f2b5b] to-[#0284c7] text-white rounded-2xl p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-sky-200 font-semibold">Kết quả tự động chấm điểm</div>
+            <div class="text-3xl font-extrabold mt-1"><span id="res-score">0.0</span> / 10 điểm</div>
+            <div class="text-sm text-sky-100 mt-1" id="res-detail">Đúng 0/0 câu • Chưa làm: 0 câu • Thời gian: 00:00</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scrollToFirstWrong()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold">Xem câu sai</button>
+            <button onclick="prepareQuizSession(true)" class="px-4 py-2 rounded-xl bg-white text-[#0f2b5b] hover:bg-sky-50 text-xs font-bold">Làm lượt mới (Xáo trộn)</button>
+          </div>
         </div>
       </div>
 
       <div id="quiz-container" class="space-y-4"></div>
     </section>
 
-    <!-- ANSWER KEY (PART 2) -->
+    <!-- ENGLISH GLOSSARY -->
+    <section id="view-glossary" class="view-section hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0f2b5b]">Từ điển thuật ngữ tiếng Anh chuyên ngành (INFO6011)</h2>
+          <p class="text-xs text-slate-500">Giải thích chi tiết các thuật ngữ tiếng Anh xuất hiện trong slide và tài liệu gốc.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="Tìm thuật ngữ (VD: Precision, RAG, DBI...)" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-64" />
+          <select id="glossary-ch-filter" onchange="renderGlossary()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
+            <option value="all">Tất cả chương</option>
+            <option value="1">Chương 1</option>
+            <option value="2">Chương 2</option>
+            <option value="3">Chương 3</option>
+            <option value="4">Chương 4</option>
+          </select>
+        </div>
+      </div>
+      <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ANSWER KEY -->
     <section id="view-answerkey" class="view-section hidden fade-in space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#0f2b5b]">Phần 2 — Bảng đáp án nhanh (200 câu)</h2>
+          <h2 class="text-lg font-bold text-[#0f2b5b]">Bảng đáp án nhanh (200 câu chuẩn gốc)</h2>
           <p class="text-xs text-slate-500">Cấu trúc: Câu | Đáp án | Mức độ | Nguồn trích dẫn</p>
         </div>
         <select id="key-chapter-filter" onchange="renderAnswerKey()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
@@ -183,274 +244,147 @@
       </div>
     </section>
 
-    <!-- EXPLANATIONS (PART 3) -->
-    <section id="view-explanations" class="view-section hidden fade-in space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-[#0f2b5b]">Phần 3 — Giải thích chi tiết &amp; Mẹo nhớ nhanh</h2>
-          <p class="text-xs text-slate-500">Phân tích rõ vì sao đúng, bẫy ở các phương án nhiễu và mẹo ghi nhớ nhanh.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <input type="text" id="exp-search" oninput="renderExplanations()" placeholder="Tìm câu hỏi, từ khóa..." class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white w-56" />
-          <select id="exp-chapter-filter" onchange="renderExplanations()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium">
-            <option value="all">Tất cả 4 chương</option>
-            <option value="1">Chương 1</option>
-            <option value="2">Chương 2</option>
-            <option value="3">Chương 3</option>
-            <option value="4">Chương 4</option>
-          </select>
-        </div>
-      </div>
-      <div id="explanations-container" class="space-y-3"></div>
-    </section>
-
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    Tài liệu ôn tập học phần INFO6011 • Trường Đại học Thương mại (TMU) • Biên soạn bám sát 100% tài liệu nguồn.
+    Tài liệu ôn tập học phần INFO6011 • Trường Đại học Thương mại (TMU) • Tự động chấm điểm, Hẹn giờ &amp; Xáo trộn ngẫu nhiên.
   </footer>
 
   <script>
-    // ===================== MINDMAP DATA (STRICTLY FROM SOURCE) =====================
+    // ===================== GLOSSARY DATA (ENGLISH TERMS) =====================
+    const GLOSSARY = [
+      { term: "Artificial Intelligence (AI)", vi: "Trí tuệ nhân tạo (TTNT)", ch: 1, desc: "Lĩnh vực KHMT tạo ra hệ thống mô phỏng trí thông minh con người (suy nghĩ, học hỏi, lập luận, tự thích nghi)." },
+      { term: "Narrow AI / Weak AI", vi: "AI hẹp / AI yếu", ch: 1, desc: "AI được thiết kế để thực hiện một nhiệm vụ cụ thể, không thể vượt ra ngoài phạm vi đó (VD: Siri, Alexa, cờ vây)." },
+      { term: "Artificial General Intelligence (AGI)", vi: "AI tổng quát / AI mạnh", ch: 1, desc: "Dạng AI có khả năng thực hiện mọi nhiệm vụ trí tuệ mà con người có thể làm, linh hoạt trong nhiều tình huống." },
+      { term: "Intelligent Agent", vi: "Tác nhân thông minh", ch: 1, desc: "Hệ thống nhận thức tri thức từ môi trường và hành động để tối đa hóa cơ hội đạt mục tiêu." },
+      { term: "Supervised Learning", vi: "Học có giám sát", ch: 1, desc: "Kỹ thuật học máy từ dữ liệu đã được gắn nhãn (dùng cho bài toán phân loại & hồi quy)." },
+      { term: "Unsupervised Learning", vi: "Học không giám sát", ch: 1, desc: "Kỹ thuật học máy từ dữ liệu không có nhãn nhằm tìm cấu trúc ẩn (phân cụm K-means, giảm chiều PCA)." },
+      { term: "Reinforcement Learning (RL)", vi: "Học tăng cường", ch: 1, desc: "Hệ thống (Agent) học qua thử-sai với môi trường dựa trên phần thưởng (Reward) hoặc hình phạt." },
+      { term: "Loss Function", vi: "Hàm mất mát", ch: 1, desc: "Hàm đo lường sự sai khác giữa dự đoán của mô hình và giá trị thực tế để tối ưu mô hình học máy." },
+      { term: "Natural Language Processing (NLP)", vi: "Xử lý ngôn ngữ tự nhiên", ch: 1, desc: "Công nghệ giúp máy tính hiểu, phân tích và sinh ngôn ngữ con người (dịch máy, chatbot, đọc CV)." },
+      { term: "Named Entity Recognition (NER)", vi: "Nhận diện thực thể có tên", ch: 1, desc: "Kỹ thuật NLP xác định và phân loại tên người, địa điểm, tổ chức trong văn bản." },
+      { term: "GANs (Generator / Discriminator)", vi: "Mạng đối kháng tạo sinh", ch: 1, desc: "Generator tạo dữ liệu giả đánh lừa; Discriminator phân biệt dữ liệu thật (Real) và giả (Fake)." },
+      { term: "Power Business Intelligence (Power BI)", vi: "Công cụ BI của Microsoft", ch: 2, desc: "Công cụ phân tích, làm sạch (Power Query), mô hình hóa (DAX) và trực quan hóa dữ liệu trên Web, Desktop, Mobile." },
+      { term: "Data Story", vi: "Kể chuyện bằng dữ liệu", ch: 2, desc: "Kết hợp dữ liệu, hình ảnh trực quan và yếu tố kể chuyện để truyền đạt thông điệp rõ ràng, thuyết phục." },
+      { term: "DAX (Data Analysis Expressions)", vi: "Ngôn ngữ công thức DAX", ch: 2, desc: "Ngôn ngữ công thức dùng trong Power BI để tạo measure, calculated column (VD: hàm CALCULATE)." },
+      { term: "Row-Level Security (RLS)", vi: "Bảo mật ở mức độ hàng", ch: 2, desc: "Cơ chế kiểm soát dữ liệu mà người dùng được phép xem trong mô hình Power BI." },
+      { term: "Prompt / Constraints", vi: "Câu lệnh / Ràng buộc", ch: 3, desc: "Prompt là đầu vào hướng dẫn AI; Constraints giới hạn độ dài, ngôn ngữ, phong cách, định dạng đầu ra." },
+      { term: "Chain-of-Thought (CoT)", vi: "Suy luận theo chuỗi tư duy", ch: 3, desc: "Kỹ thuật Prompt yêu cầu AI trình bày chi tiết từng bước suy luận trước khi đưa ra kết luận." },
+      { term: "Zero-Shot / Few-Shot Learning", vi: "Học không/vài ví dụ mẫu", ch: 3, desc: "Zero-Shot không đưa ví dụ mẫu; One/Few-Shot cung cấp 1 hoặc vài ví dụ để định hướng câu trả lời." },
+      { term: "Iterative Prompting", vi: "Tinh chỉnh prompt lặp lại", ch: 3, desc: "Quy trình tạo prompt ban đầu, phân tích kết quả và tinh chỉnh qua nhiều vòng để đạt đầu ra tối ưu." },
+      { term: "Accuracy / Precision / Recall", vi: "Độ chính xác / Chuẩn xác / Nhạy", ch: 3, desc: "Accuracy: tỷ lệ đoán đúng tổng thể; Precision: TP/(TP+FP); Recall: TP/(TP+FN)." },
+      { term: "F1-Score", vi: "Điểm F1", ch: 3, desc: "Trung bình điều hòa của Precision và Recall, dao động từ 0 (tệ nhất) đến 1 (tốt nhất)." },
+      { term: "AUC-ROC", vi: "Diện tích dưới đường cong ROC", ch: 3, desc: "Chỉ số đo khả năng phân biệt giữa các lớp; AUC < 0.5 là kém hơn dự đoán ngẫu nhiên." },
+      { term: "Model Drift", vi: "Trôi dạt mô hình", ch: 3, desc: "Hiện tượng chất lượng và độ chính xác của mô hình AI suy giảm dần theo thời gian khi dữ liệu thực tế thay đổi." },
+      { term: "Fairness / Transparency / Accountability", vi: "Công bằng / Minh bạch / Giải trình", ch: 3, desc: "3 nguyên tắc cốt lõi trong ma trận đánh giá đạo đức AI để tránh thiên lệch và xác định trách nhiệm pháp lý." },
+      { term: "Data Over-collection", vi: "Thu thập dữ liệu vượt mục đích", ch: 4, desc: "Rủi ro an toàn thông tin khi thu thập nhiều dữ liệu người dùng hơn mức cần thiết cho mục tiêu bài toán." },
+      { term: "At Rest / In Transit", vi: "Khi lưu trữ / Khi truyền tải", ch: 4, desc: "At rest: dữ liệu được mã hóa khi lưu trữ (kèm phân quyền RBAC); In transit: dữ liệu được mã hóa khi truyền qua mạng." },
+      { term: "Davies-Bouldin Index (DBI)", vi: "Chỉ số đánh giá phân cụm", ch: 4, desc: "Đo lường độ gắn kết trong cụm và độ tách biệt giữa các tâm cụm trong thuật toán K-means." },
+      { term: "Collaborative Filtering", vi: "Lọc cộng tác", ch: 4, desc: "Phương pháp gợi ý sản phẩm dựa trên hành vi tương đồng giữa nhiều người dùng." }
+    ];
+
+    // ===================== MINDMAP DATA =====================
     const MINDMAP_DATA = [
       {
         id: 'ch1', color: 'blue', title: 'CHƯƠNG 1: TỔNG QUAN VỀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO',
-        subtitle: '12 giờ LT • Khái niệm, Chính sách, Big Data & Công nghệ AI',
+        subtitle: 'Khái niệm, Chính sách, Big Data & Công nghệ AI',
         children: [
-          {
-            title: '1.1 TTNT và ứng dụng của TTNT',
-            items: [
-              'Khái niệm: Lĩnh vực KHMT tạo hệ thống mô phỏng trí thông minh con người (suy nghĩ, học hỏi, lập luận, giải quyết vấn đề, tự thích nghi).',
-              '4 yêu cầu/định nghĩa: (1) Thinking humanly, (2) Thinking rationally (suy diễn), (3) Acting humanly, (4) Acting rationally (hành động hợp lý - tác tử thông minh).',
-              'Giá trị kinh tế toàn cầu (McKinsey): ~15.000 tỷ USD (15T); lớn nhất: Supply Chain & Manufacturing ($3.6T–$5.6T), Marketing & Sales ($3.3T–$6.0T).',
-              '5 chủ đề Business AI: Machine learning, Deep learning, Computer vision, Robotics, NLP.',
-              'Phân loại AI: Weak/Narrow AI (Siri, Alexa, cờ vây), Strong/General AI (AGI), Super AI.',
-              '4 vai trò: Tăng hiệu quả vận hành, Ra quyết định nhanh & chính xác, Cá nhân hóa KH 24/7, Đổi mới sản phẩm & dịch vụ.'
-            ]
-          },
-          {
-            title: '1.2 Nguyên tắc và chính sách áp dụng AI',
-            items: [
-              'QĐ 127/QĐ-TTg (2021): Chiến lược AI đến 2030 (Top 4 ASEAN, Top 50 thế giới, 10 thương hiệu uy tín, 03 trung tâm quốc gia về Big Data & HPC, 03 trung tâm ĐMST quốc gia, ít nhất 01 đại diện Top 20 ASEAN).',
-              'Văn bản hỗ trợ: Công điện 83/CĐ-TTg (2024 - nhân lực bán dẫn, AI, cloud); Công văn 1681/VPCP-KGVX (2024).',
-              'QĐ 1290/QĐ-BKHCN (11/6/2024): 9 nguyên tắc phát triển AI có trách nhiệm (Hợp tác & ĐMST; Đạo đức xã hội; Minh bạch & giải trình; An toàn & bảo mật; Công bằng; Bền vững; Kiểm soát của con người; Phát triển năng lực; Tham gia cộng đồng).',
-              'Bảo mật: Đảm bảo 3 yếu tố (Bảo mật, Toàn vẹn, Khả dụng) & bảo mật theo thiết kế.',
-              'Dự thảo Luật TTNT (hiệu lực dự kiến 01/3/2026): 9 Chương, 70 Điều, quản lý theo 4 cấp độ rủi ro; Điều 4 (lấy con người làm trung tâm), Điều 6 (lĩnh vực thiết yếu: y tế, giáo dục, nghiên cứu khoa học).'
-            ]
-          },
-          {
-            title: '1.3 Giới thiệu về dữ liệu lớn (Big Data)',
-            items: [
-              'Đặc trưng Big Data: Khối lượng lớn (Volume), Tốc độ cao (Velocity), Đa dạng (Variety) — vượt khả năng DBMS thông thường.',
-              '3 hoạt động cốt lõi AI + Big Data: Lưu trữ (Storage), Tính toán (Computing), Truyền thông (Communication).',
-              '10 thành phần quản trị dữ liệu: Kiến trúc, Mô hình hóa & thiết kế, Lưu trữ & vận hành, Bảo mật, Tích hợp & tương tác, Tài liệu & nội dung, Dữ liệu chính & tham chiếu, Kho dữ liệu & BI, Siêu dữ liệu, Chất lượng dữ liệu.'
-            ]
-          },
-          {
-            title: '1.4 Các công nghệ trong TTNT và ứng dụng',
-            items: [
-              'Học máy (ML) theo Mitchell (1997): Nhiệm vụ T, Hiệu năng P, Kinh nghiệm E. 3 thành phần: Dữ liệu, Mô hình, Hàm mất mát (Loss function).',
-              'Học có giám sát (Supervised - dữ liệu có nhãn): Phân loại (Classification) & Hồi quy (Regression). Thuật toán: Linear Regression, Logistic Regression, Decision Trees, KNN, SVM, Neural Networks.',
-              'Học không giám sát (Unsupervised - không nhãn): Phân cụm (K-means, Hierarchical Clustering), Giảm chiều (PCA, Autoencoders).',
-              'Học tăng cường (Reinforcement Learning): Tác nhân (Agent), Môi trường (Environment), Trạng thái (State), Hành động (Action), Phần thưởng/Phạt (Reward/Punishment).',
-              'NLP: POS Tagging, N-grams, NER, Text Classification, Text Clustering, Machine Translation; đánh giá bằng F1-score, độ chính xác.',
-              'GANs: Generator (tạo ảnh giả đánh lừa) vs Discriminator (phân biệt Real/Fake).'
-            ]
-          }
+          { title: '1.1 TTNT & Ứng dụng', items: ['Khái niệm AI mô phỏng trí thông minh con người', '4 yêu cầu: Thinking/Acting humanly & rationally', '2 lĩnh vực giá trị nhất: Supply Chain ($3.6T–$5.6T), Marketing ($3.3T–$6.0T)', '5 chủ đề Business AI: ML, DL, CV, Robotics, NLP', 'Phân loại: Narrow AI (Weak), General AI (AGI)'] },
+          { title: '1.2 Nguyên tắc & Chính sách', items: ['QĐ 127/QĐ-TTg (2021): Top 4 ASEAN, Top 50 thế giới', 'QĐ 1290/QĐ-BKHCN (11/6/2024): 9 nguyên tắc AI có trách nhiệm', '3 yếu tố bảo mật: Bảo mật, Toàn vẹn, Khả dụng', 'TCVN 13903:2023 & 3 định luật Asimov'] },
+          { title: '1.3 Big Data', items: ['3 đặc trưng: Khối lượng lớn (Volume), Tốc độ cao (Velocity), Đa dạng (Variety)', '3 hoạt động cốt lõi AI + Big Data: Lưu trữ, Tính toán, Truyền thông', 'Quản trị dữ liệu lớn & trực quan hóa Tableau/Power BI'] },
+          { title: '1.4 Công nghệ AI', items: ['Học máy (T, P, E) • Supervised, Unsupervised, Reinforcement Learning', 'NLP: NER, POS Tagging, N-grams, Chatbot', 'Computer Vision, Deep Learning, Robotics, GANs'] }
         ]
       },
       {
         id: 'ch2', color: 'sky', title: 'CHƯƠNG 2: SỬ DỤNG AI TRONG TRỰC QUAN HÓA DỮ LIỆU LỚN',
-        subtitle: '1 giờ LT • 16 giờ TH • Microsoft Power BI & Data Story',
+        subtitle: 'Power BI, Power Query, DAX & Data Story',
         children: [
-          {
-            title: '2.1 Giới thiệu về công cụ AI (Power BI)',
-            items: [
-              'Power BI = Power Business Intelligence: Công cụ phân tích dữ liệu, trực quan hóa tương tác & BI với giao diện đơn giản.',
-              '3 nền tảng triển khai: Web, Máy tính để bàn (Desktop), Điện thoại thông minh (iOS/App Store, v.v.).',
-              'Tài liệu tham khảo chính: Jack A. Hyman (2021), Microsoft Power BI For Dummies; PL-300 Microsoft Learning.'
-            ]
-          },
-          {
-            title: '2.2 Sử dụng công cụ trực quan hóa dữ liệu',
-            items: [
-              '2.2.1 Trực quan hóa dữ liệu: Biến dữ liệu lớn thô thành biểu đồ, bảng điều khiển tương tác hỗ trợ ra quyết định.',
-              '2.2.2 Xây dựng Data Story: Kể chuyện bằng dữ liệu (kết nối báo cáo, chỉ số, xu hướng để truyền đạt insights rõ ràng).',
-              '2.2.3 Power BI Analytics – AI: Ứng dụng AI trong phân tích, dự báo và khai phá mẫu dữ liệu từ hệ thống BI.'
-            ]
-          }
+          { title: '2.1 Giới thiệu Power BI', items: ['Power Business Intelligence trên Web, Desktop, Mobile (iOS/App Store)', 'Data Transformation (Power Query), Data Modeling, Visualization', 'Power BI Service: nền tảng đám mây triển khai & chia sẻ'] },
+          { title: '2.2 Biểu đồ, Data Story & DAX', items: ['Nhóm Bar & Column (6 loại), Line & Area (6 loại), Map/Filled/Azure (3 loại)', 'Data Story 5 bước: Xác định bối cảnh → Thiết kế trực quan → Tinh gọn thông điệp', 'DAX: Measure, Calculated Column, hàm CALCULATE • Card visual (KPI)'] }
         ]
       },
       {
         id: 'ch3', color: 'indigo', title: 'CHƯƠNG 3: SỬ DỤNG CÔNG CỤ AI HỖ TRỢ',
-        subtitle: '26 giờ TH • Prompt Engineering, Mindmap, Chatbot & Đánh giá AI',
+        subtitle: 'Prompt Engineering, Mindmap, Chatbot & Đánh giá hiệu quả AI',
         children: [
-          {
-            title: '3.1 & 3.2 Giới thiệu công cụ & Xây dựng Prompt',
-            items: [
-              'Công cụ hỗ trợ: ChatGPT, Google Gemini, DeepSeek.',
-              'Cấu trúc Prompt hiệu quả: Vai trò/Chuyên môn, Nhiệm vụ chính, Dữ liệu đầu vào, Ràng buộc (độ dài, ngôn ngữ, phong cách), Định dạng đầu ra (Bảng, Markdown, JSON <key:giá trị>).',
-              'Các loại Prompt: Zero-Shot, One-Shot, Few-Shot, Chain-of-Thought (CoT - chi tiết quá trình), Iterative Prompting (tinh chỉnh), Negative Prompting.'
-            ]
-          },
-          {
-            title: '3.3 & 3.4 Bản đồ tư duy & Chatbot',
-            items: [
-              'Bản đồ tư duy (Mind map): Canva mind map (whiteboard), Xmind.AI.',
-              'Xây dựng Chatbot: Google Dialogflow (tài liệu tham khảo: Davix Tech, 2024 - Building chatbot with Node.js and Dialogflow).'
-            ]
-          },
-          {
-            title: '3.5 Đánh giá hiệu quả công cụ AI (3 lớp)',
-            items: [
-              '1. Độ chính xác kỹ thuật: 5 bước (Mục tiêu → Metrics → Test/Validation Set → Human Evaluation → Phân tích lỗi & latency).',
-              'Chỉ số: Accuracy = Đúng/Tổng (kém khi dữ liệu mất cân bằng); Precision = TP/(TP+FP); Recall; F1-score (TB điều hòa); AUC-ROC; NLP (Coherence, Fluency, Relevance); Ảnh (FID, IS).',
-              '2. Hiệu quả ứng dụng: Phù hợp thực tế, Tích hợp hệ thống, Cost-Benefit (ROI, Cost Savings, Revenue Uplift, Payback Period), UX.',
-              '3. An toàn & Đạo đức: Ma trận 6 tiêu chí (Fairness, Transparency, Accountability, Privacy, Safety, Social impact) & mức rủi ro Thấp/TB/Cao.'
-            ]
-          },
-          {
-            title: '3.6 Giới hạn của AI trong Nghệ thuật & Sáng tạo',
-            items: [
-              'AI không có ý thức sáng tạo vì thiếu cảm xúc, trải nghiệm cá nhân.',
-              'Sản phẩm AI là tái tổ hợp dữ liệu cũ, không có "ý nghĩa nội tại".',
-              'Vấn đề bản quyền & đạo đức: Ai là tác giả? Ai sở hữu quyền sáng tạo khi AI học từ tác phẩm có bản quyền?'
-            ]
-          }
+          { title: '3.1 & 3.2 Công cụ & Prompt', items: ['ChatGPT (GPT-3.5, GPT-4, GPT-4 Turbo, ChatGPT 5), Gemini, DeepSeek', 'Cấu trúc Prompt & các loại: Zero-Shot, One-Shot, Few-Shot, CoT, Iterative, Negative', 'Định dạng JSON (<key:giá trị>) & Markdown'] },
+          { title: '3.3 & 3.4 Mindmap & Chatbot', items: ['Mindmap (Tony Buzan 1970): Double Bubble Map, Canva, Xmind.AI, MindMeister, Coggle', 'Chatbot đa lĩnh vực & nền tảng Google Dialogflow'] },
+          { title: '3.5 Đánh giá công cụ AI', items: ['1. Kỹ thuật (5 bước): Accuracy, Precision, Recall, F1-score, AUC-ROC, FID/IS, Latency, Model Drift', '2. Hiệu quả ứng dụng: Phù hợp thực tế, Tích hợp, Cost-Benefit (ROI), UX', '3. Đạo đức AI: Ma trận 6 tiêu chí (Fairness, Transparency, Accountability, Privacy, Safety, Social impact)'] }
         ]
       },
       {
         id: 'ch4', color: 'emerald', title: 'CHƯƠNG 4: ỨNG DỤNG TTNT TRONG QUẢN LÝ & KINH DOANH',
-        subtitle: '18 giờ TH • Marketing, Tài chính, Nhân sự, Bán hàng/CSKH & Logistics',
+        subtitle: 'Marketing, Tài chính, Nhân sự, Bán hàng/CSKH & Logistics',
         children: [
-          {
-            title: '4.1 Marketing (Tiếp thị)',
-            items: [
-              '4 loại dữ liệu: Nhân khẩu học (tuổi, giới tính), Hành vi (lịch sử duyệt web, mua sắm), Giao dịch (đơn hàng, số tiền), Tâm lý (giá trị, sở thích, lối sống).',
-              'Nguồn dữ liệu: CRM (nội bộ), Mạng xã hội, Bên thứ ba.',
-              'Quy trình phân khúc KH: Thu thập → Tiền xử lý → Lựa chọn thuộc tính (Filter: Pearson/Fisher/IG; Wrapper: Forward/Backward; Embedded: Lasso/Decision Tree/RF) → Phân cụm (K-means, Phân cấp, DBSCAN) → Đánh giá (Davies-Bouldin Index).',
-              'An toàn dữ liệu: Over-collection (thu thập vượt mục đích), At rest (mã hóa lưu trữ + RBAC), In transit (mã hóa truyền tải).'
-            ]
-          },
-          {
-            title: '4.2 Tài chính & 4.3 Nhân sự',
-            items: [
-              'Tài chính: Tự động hóa giao dịch, phát hiện gian lận, cá nhân hóa dịch vụ, 24/7 toàn cầu, tin tưởng định danh kỹ thuật số.',
-              'Nhân sự (HR): Sàng lọc hồ sơ ứng viên (NLP đọc CV, video phản hồi) & Dự đoán ứng viên phù hợp (K-means, Decision Tree, luật kết hợp + Chatbot hỗ trợ).'
-            ]
-          },
-          {
-            title: '4.4 Bán hàng & CSKH & 4.5 Logistics',
-            items: [
-              'Cá nhân hóa khách hàng (4 bài toán con): Phân tích hành vi/cảm xúc, Khuyến nghị danh mục sản phẩm, Dự báo hành vi, Tương tác chăm sóc.',
-              'Phương pháp gợi ý sản phẩm: K-means, Lọc theo nội dung (Embedding), Lọc cộng tác (Collaborative Filtering), Luật kết hợp (Association rule).',
-              'Cả 5 lĩnh vực đều đánh giá theo 3 tiêu chí: (1) Kỹ thuật, (2) Hiệu quả ứng dụng, (3) An toàn & đạo đức.'
-            ]
-          }
+          { title: '4.1 Marketing & 4.2 Tài chính', items: ['4 loại dữ liệu KH: Nhân khẩu, Hành vi, Giao dịch, Tâm lý (Nguồn: CRM, MXH, bên thứ 3)', 'Quy trình: Thu thập → Tiền xử lý → Chọn thuộc tính → Phân cụm → Đánh giá (DBI)', 'Tài chính: Phát hiện gian lận, Quản lý rủi ro, Đánh giá điểm tín dụng, CSKH 24/7'] },
+          { title: '4.3 Nhân sự & 4.4–4.5 CSKH/Logistics', items: ['HR: Tuyển dụng/sàng lọc CV, Onboarding, Dự đoán nghỉ việc, Đánh giá hiệu suất', 'An toàn dữ liệu: Over-collection, mã hóa at rest (RBAC) & in transit', 'Logistics dự báo gián đoạn: LASSO/IG → SVM/ANN/RF → LSTM/ARIMA'] }
         ]
       }
     ];
 
-    // ===================== 200 QUESTIONS BANK GENERATOR (STRICTLY GROUNDED) =====================
+    // ===================== 200 QUESTIONS BANK =====================
     const RAW_CH1 = [
-      ["Theo tài liệu môn học, trí tuệ nhân tạo (AI) được định nghĩa là lĩnh vực khoa học máy tính tạo ra các hệ thống có khả năng gì?", ["Mô phỏng trí thông minh con người (suy nghĩ, học hỏi, lập luận, tự thích nghi)", "Chỉ thực hiện các phép tính số học theo logic cố định", "Thay thế hoàn toàn con người trong mọi quyết định pháp lý", "Chỉ lưu trữ dữ liệu có cấu trúc trong DBMS"], 0, "NB", "Chương 1 – 1.1.1", "Tài liệu nêu rõ AI mô phỏng trí thông minh con người để thực hiện nhiệm vụ phức tạp thay vì chỉ tuân theo logic lập trình đơn thuần.", "B sai vì chỉ theo logic cố định; C sai theo Luật TTNT (AI không thay thế con người); D sai vì AI xử lý cả dữ liệu phi cấu trúc."],
+      ["Theo tài liệu môn học, trí tuệ nhân tạo (AI) được định nghĩa là lĩnh vực khoa học máy tính tạo ra các hệ thống có khả năng gì?", ["Mô phỏng trí thông minh con người (suy nghĩ, học hỏi, lập luận, tự thích nghi)", "Chỉ thực hiện các phép tính số học theo logic cố định", "Thay thế hoàn toàn con người trong mọi quyết định pháp lý", "Chỉ lưu trữ dữ liệu có cấu trúc trong DBMS"], 0, "NB", "Chương 1 – 1.1.1", "Tài liệu nêu rõ AI mô phỏng trí thông minh con người để thực hiện nhiệm vụ phức tạp thay vì chỉ tuân theo logic lập trình đơn thuần.", "B sai vì chỉ theo logic cố định; C sai theo nguyên tắc lấy con người làm trung tâm."],
       ["Theo phân loại 4 nhóm yêu cầu của TTNT (Hình 4), nhóm nào liên quan đến quá trình suy nghĩ và suy diễn?", ["(1) Tư duy như con người và (2) Tư duy hợp lý", "(3) Hành vi như con người và (4) Hành vi hợp lý", "(1) Tư duy như con người và (3) Hành vi như con người", "(2) Tư duy hợp lý và (4) Hành vi hợp lý"], 0, "TH", "Chương 1 – Các yêu cầu TTNT", "Nhận xét trong tài liệu ghi rõ: (1) và (2) liên quan đến quá trình suy nghĩ và suy diễn; (3) và (4) liên quan đến cách hành động.", "Đừng nhầm với tiêu chuẩn đánh giá: (1)-(3) theo con người, (2)-(4) theo sự hợp lý."],
-      ["Định nghĩa (2) 'Tư duy hợp lý' và (4) 'Hành vi hợp lý' đánh giá sự thông minh dựa trên tiêu chuẩn nào?", ["Tiêu chuẩn của sự hợp lý", "Tiêu chuẩn của con người", "Tiêu chuẩn của cảm xúc cá nhân", "Tiêu chuẩn của tốc độ xử lý phần cứng"], 0, "NB", "Chương 1 – Các yêu cầu TTNT", "Tài liệu nêu rõ (2) và (4) đánh giá mức độ thành công theo tiêu chuẩn của sự hợp lý.", "Mẹo: Có chữ 'hợp lý' -> tiêu chuẩn sự hợp lý."],
-      ["Tác giả nào đưa ra định nghĩa AI là 'Nghệ thuật tạo ra máy móc thực hiện các chức năng đòi hỏi trí thông minh giống như khi con người thực hiện'?", ["Kurzweil (1990)", "Haugeland (1985)", "Bellman (1978)", "Nilsson (1998)"], 0, "NB", "Chương 1 – 1.1.1 (Hành vi như con người)", "Kurzweil (1990) thuộc nhóm (3) Hành vi như con người.", "Haugeland & Bellman thuộc nhóm (1); Nilsson thuộc nhóm (4)."],
-      ["Tác nhân thông minh (Intelligent Agent) trong AI có đặc điểm cốt lõi nào?", ["Nhận thức tri thức từ môi trường và hành động để tối đa hóa cơ hội đạt mục tiêu", "Hoạt động hoàn toàn tách biệt với môi trường", "Không cần học hỏi hay nhận thức đầu vào", "Chỉ chạy được khi dữ liệu đã được mã hóa JSON"], 0, "TH", "Chương 1 – 1.1.1", "Tài liệu nêu 2 đặc điểm: nhận thức tri thức từ môi trường và thực hiện hành động tối đa hóa cơ hội đạt mục tiêu.", "Các đáp án nhiễu đều phủ định vai trò môi trường hoặc gán điều kiện không có trong nguồn."],
-      ["Theo báo cáo McKinsey được trích trong tài liệu (Hình 3), tổng giá trị kinh tế AI tạo ra mỗi năm ước tính khoảng bao nhiêu?", ["15.000 tỷ USD (15T)", "1.500 tỷ USD (1.5T)", "5.600 tỷ USD (5.6T)", "50.000 tỷ USD (50T)"], 0, "NB", "Chương 1 – Hình 3", "Tổng giá trị ước tính khoảng 15.000 tỷ đô la (15T).", "Mẹo nhớ: 15T USD."],
-      ["Hai lĩnh vực tạo giá trị kinh tế lớn nhất từ AI theo Hình 3 (McKinsey) là gì?", ["Supply Chain Mgmt & Manufacturing và Marketing & Sales", "Retail và Insurance", "Banking và Transport & Logistics", "Public & Social Sector và Consumer packaged goods"], 0, "NB", "Chương 1 – Hình 3", "Quản lý chuỗi cung ứng & sản xuất ($3.6T–$5.6T) và Tiếp thị & bán hàng ($3.3T–$6.0T) là 2 lĩnh vực lớn nhất.", "Các lĩnh vực còn lại dao động $1.0T–$1.7T."],
-      ["Trong giai đoạn tiền khởi đầu (1943–1955), yếu tố nào được xem là nền tảng cho việc hiểu và sinh ngôn ngữ của con người (NLP)?", ["Ngôn ngữ học", "Lý thuyết điều khiển", "Phần cứng GPU", "Học tăng cường"], 0, "NB", "Chương 1 – Hình 5", "Ngôn ngữ học nghiên cứu cấu trúc, ngữ nghĩa và sử dụng ngôn ngữ, cung cấp nền tảng cho NLP.", "Lý thuyết điều khiển ứng dụng trong robot/xe tự lái."],
-      ["Trong 5 chủ đề quan trọng liên quan đến Business AI (Hình 7), đâu là cặp đúng?", ["Machine learning, Deep learning, Computer vision, Robotics, NLP", "Big Data, Cloud, Blockchain, IoT, VR", "Power BI, Canva, Xmind, Dialogflow, GitHub", "HTML, CSS, JS, Python, SQL"], 0, "NB", "Chương 1 – Hình 7", "Hình 7 liệt kê chính xác 5 chủ đề: ML, DL, CV, Robotics, NLP.", "Không nhầm với danh sách công cụ ở Chương 2–3."],
+      ["Hai lĩnh vực tạo giá trị kinh tế lớn nhất từ AI theo tài liệu là gì?", ["Supply Chain Management & Manufacturing và Marketing & Sales", "Retail và Insurance", "Banking và Transport & Logistics", "Public & Social Sector và Consumer packaged goods"], 0, "NB", "Chương 1 – 1.1.1", "Quản lý chuỗi cung ứng & sản xuất ($3.6T–$5.6T) và Tiếp thị & bán hàng ($3.3T–$6.0T) là 2 lĩnh vực lớn nhất.", "Các lĩnh vực còn lại có giá trị thấp hơn."],
+      ["Trong 5 chủ đề quan trọng liên quan đến Business AI (Hình 7), đâu là bộ 5 đúng?", ["Machine learning, Deep learning, Computer vision, Robotics, NLP", "Big Data, Cloud, Blockchain, IoT, VR", "Power BI, Canva, Xmind, Dialogflow, GitHub", "HTML, CSS, JS, Python, SQL"], 0, "NB", "Chương 1 – Hình 7", "Hình 7 liệt kê chính xác 5 chủ đề: ML, DL, CV, Robotics, NLP.", "Không nhầm với danh sách công cụ ở Chương 2–3."],
       ["Loại AI nào được thiết kế để thực hiện MỘT nhiệm vụ cụ thể và không thể vượt ra ngoài phạm vi đó?", ["Narrow AI (AI yếu / Weak AI)", "General AI (AI mạnh / AGI)", "Super AI", "AI đa phương thức"], 0, "NB", "Chương 1 – Phân loại AI", "Narrow AI (Weak AI) như Siri, Alexa, AI chơi cờ chỉ thực hiện nhiệm vụ cụ thể.", "AGI có thể thực hiện mọi nhiệm vụ trí tuệ như con người."],
-      ["Ví dụ nào sau đây minh họa cho Narrow AI (AI yếu) theo tài liệu?", ["Amazon Alexa, Apple Siri, AI chơi cờ vua/cờ vây", "Hệ thống có ý thức và cảm xúc giống hệt con người", "AI tự sáng tác nghệ thuật có 'ý nghĩa nội tại'", "Máy tính giải quyết mọi vấn đề mới chưa từng lập trình"], 0, "TH", "Chương 1 – Phân loại AI", "Tài liệu lấy ví dụ trực tiếp Alexa, Siri, cờ vua/Go, nhận diện ảnh cho Narrow AI.", "Nhớ từ khóa: 'một nhiệm vụ cụ thể'."],
-      ["Trong cơ chế hoạt động đối kháng của mạng GANs, mục tiêu của Generator là gì?", ["Tạo ra hình ảnh giả trông giống thật để đánh lừa Discriminator", "Phân biệt chính xác đâu là ảnh thật (Real) và đâu là ảnh giả (Fake)", "Lưu trữ cơ sở dữ liệu khuôn mặt gốc", "Giảm chiều dữ liệu thay thế cho PCA"], 0, "TH", "Chương 1 – 1.1.1 (GANs)", "Generator tạo ảnh giả (Generated faces) để đánh lừa Discriminator; Discriminator phân biệt Real/Fake.", "Bẫy đảo ngược vai trò giữa Generator và Discriminator."],
-      ["Theo Quyết định 127/QĐ-TTg (2021), mục tiêu đến năm 2030 Việt Nam nằm trong nhóm nào về nghiên cứu, phát triển và ứng dụng TTNT?", ["Top 4 ASEAN và Top 50 thế giới", "Top 2 ASEAN và Top 20 thế giới", "Top 10 ASEAN và Top 100 thế giới", "Top 5 ASEAN và Top 30 thế giới"], 0, "NB", "Chương 1 – 1.2.1", "Quyết định 127/QĐ-TTg nêu rõ: nhóm 4 nước dẫn đầu ASEAN và nhóm 50 nước dẫn đầu thế giới.", "Mẹo: 4 - 50."],
-      ["Theo Quyết định 127/QĐ-TTg (2021), Việt Nam phấn đấu xây dựng bao nhiêu thương hiệu TTNT có uy tín trong khu vực và bao nhiêu trung tâm quốc gia về Big Data & HPC?", ["10 thương hiệu và 03 trung tâm quốc gia", "03 thương hiệu và 10 trung tâm quốc gia", "05 thương hiệu và 05 trung tâm quốc gia", "20 thương hiệu và 01 trung tâm quốc gia"], 0, "NB", "Chương 1 – 1.2.1", "Tài liệu ghi: 10 thương hiệu uy tín trong khu vực; 03 trung tâm quốc gia về lưu trữ Big Data & HPC.", "Chú ý bẫy đảo số 10 và 03."],
-      ["Công điện 83/CĐ-TTg năm 2024 tập trung vào nội dung nào?", ["Tăng cường đào tạo nhân lực chất lượng cao về vi mạch bán dẫn, AI và điện toán đám mây", "Ban hành 9 nguyên tắc AI có trách nhiệm", "Quy định xử lý vi phạm dân sự do AI gây ra", "Quy định sử dụng Power BI trong doanh nghiệp"], 0, "NB", "Chương 1 – 1.2.1", "Công điện 83/CĐ-TTg (2024) về đào tạo nhân lực chất lượng cao (bán dẫn, AI, cloud).", "9 nguyên tắc là QĐ 1290/QĐ-BKHCN."],
-      ["Quyết định số 1290/QĐ-BKHCN ban hành ngày 11/6/2024 đưa ra nội dung gì?", ["9 nguyên tắc nghiên cứu và phát triển hệ thống AI có trách nhiệm", "Luật Trí tuệ nhân tạo gồm 9 chương 70 điều", "Chiến lược AI quốc gia đến 2030", "Chuẩn đầu ra học phần INFO6011"], 0, "NB", "Chương 1 – 1.2.2", "Bộ KH&CN ban hành QĐ 1290/QĐ-BKHCN (11/6/2024) gồm 9 nguyên tắc AI có trách nhiệm.", "Không nhầm với Luật TTNT (70 điều)."],
-      ["Trong nguyên tắc Bảo mật (QĐ 1290/QĐ-BKHCN), 3 yếu tố thông tin cần bảo đảm là gì?", ["Tính bảo mật, sự toàn vẹn và tính khả dụng", "Tính sáng tạo, tốc độ và chi phí thấp", "Tính tự do, phúc lợi và giải trình", "Tính công bằng, đa dạng và minh bạch"], 0, "TH", "Chương 1 – 1.2.2 (Bảo mật)", "Tài liệu ghi rõ bộ 3 CIA: (1) tính bảo mật, (2) sự toàn vẹn, (3) tính khả dụng.", "Đây là nguyên tắc 'bảo mật theo thiết kế'."],
-      ["Theo tài liệu, quyền 'tự do rút lại sự đồng ý sử dụng dữ liệu cá nhân' thuộc nguyên tắc nào?", ["Tự do / Tự chủ", "Phúc lợi", "Bảo mật", "Tinh thần hợp tác"], 0, "TH", "Chương 1 – 1.2.2", "Mục 7 'Tự do/Tự chủ' đề cập quyền tự do sử dụng nền tảng và rút lại sự đồng ý (như dữ liệu cá nhân).", "Phúc lợi hướng tới lợi ích xã hội và SDG."],
-      ["Big Data được đặc trưng bởi 3 thuộc tính cốt lõi nào trong tài liệu?", ["Khối lượng lớn, tốc độ cao, dữ liệu đa dạng", "Định dạng bảng, dung lượng nhỏ, cập nhật chậm", "Chỉ gồm văn bản, bảo mật tuyệt đối, dễ xử lý bằng DBMS", "Chi phí lưu trữ bằng 0, chỉ dùng nội bộ"], 0, "NB", "Chương 1 – 1.3", "Big Data có khối lượng lớn, tốc độ cao và đa dạng, khó xử lý bằng DBMS thông thường.", "Nhớ 3V: Volume, Velocity, Variety."],
+      ["Theo TCVN 13903:2023 về Công nghệ thông tin - Trí tuệ nhân tạo, đâu KHÔNG phải trọng tâm được liệt kê?", ["Tự động hóa vũ khí quân sự", "Tính minh bạch và khả năng giải thích", "Khả năng kiểm soát và giám sát", "Bảo mật và quyền riêng tư"], 0, "TH", "Chương 1 – 1.1.4", "TCVN 13903:2023 tập trung vào: minh bạch/giải thích, kiểm soát/giám sát, độ tin cậy/phục hồi, chính xác/an toàn, bảo mật/riêng tư.", "Vũ khí tự động là thách thức đạo đức cần phòng ngừa."],
+      ["Trong nguyên tắc Bảo mật (mục 1.2.2), 3 yếu tố thông tin cần bảo đảm là gì?", ["Tính bảo mật, sự toàn vẹn và tính khả dụng", "Tính sáng tạo, tốc độ và chi phí thấp", "Tính tự do, phúc lợi và giải trình", "Tính công bằng, đa dạng và minh bạch"], 0, "TH", "Chương 1 – 1.2.2", "Tài liệu ghi rõ bộ 3 CIA: (1) tính bảo mật, (2) sự toàn vẹn, (3) tính khả dụng.", "Nguyên tắc 'bảo mật theo thiết kế'."],
+      ["Theo định nghĩa của Gartner (2012), Dữ liệu lớn (Big Data) được đặc trưng bởi 3 yếu tố nào?", ["Khối lượng lớn, tốc độ nhanh và đa dạng định dạng", "Định dạng bảng, dung lượng nhỏ, cập nhật chậm", "Chỉ gồm văn bản, dễ xử lý bằng DBMS truyền thống", "Chi phí lưu trữ bằng 0, chỉ dùng nội bộ"], 0, "NB", "Chương 1 – 1.3", "Gartner (2012) định nghĩa Big Data bởi khối lượng lớn, tốc độ nhanh và đa dạng định dạng.", "Mẹo nhớ 3V: Volume, Velocity, Variety."],
       ["AI không thể tồn tại độc lập mà phải dựa trên Big Data và 3 hoạt động thông tin cốt lõi nào?", ["Lưu trữ dữ liệu, Tính toán, và Truyền thông", "Thu thập, Mã hóa, và Xóa dữ liệu", "Thiết kế, Tiếp thị, và Bán hàng", "Lập trình, Kiểm thử, và Bảo trì"], 0, "NB", "Chương 1 – 1.3", "Ba hoạt động cốt lõi: Lưu trữ (Storage), Tính toán, và Truyền thông (trao đổi dữ liệu).", "Thiếu 1 trong 3 AI không vận hành hiệu quả."],
-      ["Trong 10 lĩnh vực quản trị dữ liệu lớn, thành phần nào chịu trách nhiệm 'thu thập, phân loại, duy trì và cung cấp dữ liệu về dữ liệu'?", ["Siêu dữ liệu (Metadata)", "Kho dữ liệu và BI", "Lưu trữ vật lý", "Bảo mật dữ liệu"], 0, "NB", "Chương 1 – 1.3", "Siêu dữ liệu: thu thập, phân loại, duy trì, tích hợp, kiểm soát, quản lý và cung cấp siêu dữ liệu.", "Bẫy: nhầm với dữ liệu chính (Master data)."],
-      ["Theo Mitchell (1997), một bài toán học máy được biểu diễn thông qua 3 thành phần nào?", ["Nhiệm vụ (T), tiêu chí hiệu năng (P), kinh nghiệm (E)", "Đầu vào (X), đầu ra (Y), độ trễ (L)", "Dữ liệu (D), phần cứng (H), mạng (N)", "Tác nhân (A), phần thưởng (R), trạng thái (S)"], 0, "NB", "Chương 1 – 1.4.1", "Học máy = cải thiện hiệu quả công việc T theo tiêu chí P thông qua kinh nghiệm E.", "A-R-S thuộc Học tăng cường."],
-      ["Hàm mất mát (Loss function) trong học máy có vai trò gì?", ["Đo lường sự khác biệt giữa dự đoán của mô hình và giá trị thực tế để tối ưu mô hình", "Mã hóa dữ liệu khi truyền trên mạng", "Tăng số lượng cụm k trong K-means", "Thay thế hoàn toàn dữ liệu huấn luyện"], 0, "TH", "Chương 1 – 1.4.1", "Tài liệu định nghĩa hàm mất mát đo sai lệch giữa dự đoán và thực tế nhằm tối ưu mô hình.", "Cần phân biệt với Accuracy."],
-      ["Đặc trưng cốt lõi của Học có giám sát (Supervised Learning) là gì?", ["Mô hình học từ dữ liệu đã được gắn nhãn (có kết quả mong đợi)", "Mô hình học từ dữ liệu không có nhãn để tìm cấu trúc ẩn", "Mô hình học thông qua thử và sai dựa trên phần thưởng", "Mô hình không cần dữ liệu đầu vào"], 0, "NB", "Chương 1 – 1.4.2", "Học có giám sát dùng dữ liệu có nhãn cho bài toán Classification (phân loại) và Regression (hồi quy).", "Không nhãn là Unsupervised; thử-sai là RL."],
-      ["Thuật toán nào sau đây KHÔNG thuộc Học có giám sát (Supervised Learning)?", ["Phân cụm K-means", "Hồi quy tuyến tính (Linear Regression)", "Hồi quy logistic (Logistic Regression)", "Cây quyết định (Decision Trees)"], 0, "TH", "Chương 1 – 1.4.2", "K-means là thuật toán phân cụm thuộc Học không giám sát (Unsupervised Learning).", "SVM, KNN, Linear/Logistic Regression, Decision Trees đều là Supervised."],
-      ["Trong thuật toán K-means phân cụm khách hàng, bước nào được lặp lại cho đến khi tâm cụm không thay đổi đáng kể?", ["Gán điểm vào cụm gần tâm nhất và tính lại tâm cụm bằng trung bình các điểm", "Xóa dữ liệu trùng lặp và chuẩn hóa nhãn", "Chọn số lượng cụm k ngẫu nhiên mới mỗi vòng", "Chuyển sang dùng thuật toán Logistic Regression"], 0, "VD", "Chương 1 – 1.4.2 (K-means)", "Bước 5 lặp lại bước 3 (gán theo khoảng cách Euclidean) và bước 4 (tính lại trung bình tâm cụm).", "Bẫy: bước chọn k chỉ làm 1 lần ở bước 1."],
-      ["Kỹ thuật giảm chiều dữ liệu nào giữ lại thông tin quan trọng bằng cách giảm số đặc trưng trong Học không giám sát?", ["PCA (Principal Component Analysis) và Autoencoders", "Naive Bayes và Logistic Regression", "KNN và SVM", "Decision Tree và Random Forest"], 0, "TH", "Chương 1 – 1.4.2", "Tài liệu liệt kê PCA và Autoencoders cho bài toán giảm chiều (dimensionality reduction).", "Nhớ: Unsupervised có Clustering + Dimensionality Reduction."],
-      ["Trong Học tăng cường (Reinforcement Learning), ví dụ chọn nhà cung cấp, 'đo lường hiệu quả của quyết định chọn nhà cung cấp (chi phí, chất lượng, giao hàng)' tương ứng với thành phần nào?", ["Phần thưởng / Lợi ích (Reward)", "Trạng thái (State)", "Môi trường (Environment)", "Tác nhân (Agent)"], 0, "VD", "Chương 1 – 1.4.2 (RL)", "Reward đo lường hiệu quả quyết định; giao hàng đúng hạn/giá rẻ -> lợi ích cao.", "Hệ thống ML là Agent; chọn NCC là Action."],
-      ["Trong NLP, kỹ thuật xác định và phân loại các thực thể có tên như tên người, địa điểm, tổ chức được gọi là gì?", ["Named Entity Recognition (NER)", "POS Tagging", "N-grams", "Text Clustering"], 0, "NB", "Chương 1 – 1.4.3 (NLP)", "NER nhận diện thực thể có tên (người, địa điểm, tổ chức).", "POS Tagging là gắn thẻ từ loại (danh/động/tính từ)."],
-      ["Trong bài toán nhận diện rủi ro tín dụng ở ngân hàng, đặc trưng đầu vào 'tuổi, thu nhập, lịch sử tín dụng' và nhãn 'trả được / không trả được khoản vay' thuộc kỹ thuật nào?", ["Học có giám sát (phân loại)", "Học không giám sát (phân cụm)", "Học tăng cường", "Giảm chiều PCA"], 0, "VD", "Chương 1 – 1.4.2", "Vì mỗi khách hàng có nhãn rõ ràng (trả được / không trả được), đây là bài toán phân loại có giám sát.", "Các thuật toán ví dụ: Logistic Regression, Decision Tree, Random Forest."]
+      ["Trong ví dụ Học máy dự đoán rủi ro cho vay tài chính (Loan risk estimation), thành phần 'P' là gì?", ["Tỷ lệ % các hồ sơ xin vay có mức độ rủi ro cao được xác định chính xác", "Tập các hồ sơ xin vay trong quá khứ", "Xác định mức độ rủi ro (cao/thấp) đối với hồ sơ xin vay", "Số lượng nhân viên ngân hàng thẩm định"], 0, "VD", "Chương 1 – 1.4.1", "T là nhiệm vụ xác định rủi ro; P là tiêu chí hiệu năng (% xác định chính xác); E là tập hồ sơ mẫu.", "Mẹo nhớ: P = Performance (hiệu năng)."]
     ];
 
     const RAW_CH2 = [
       ["Power BI là viết tắt của cụm từ tiếng Anh nào?", ["Power Business Intelligence", "Power Big Information", "Personal Business Integration", "Predictive Business Indexing"], 0, "NB", "Chương 2 – 2.1", "Tài liệu định nghĩa rõ Power BI = Power Business Intelligence.", "Chú ý từ 'Business Intelligence'."],
-      ["Mục tiêu chính của Power BI theo tài liệu là gì?", ["Cung cấp khả năng trực quan hóa tương tác và trí tuệ kinh doanh với giao diện đơn giản", "Huấn luyện mạng nơ-ron sâu thay thế GPU", "Viết mã nguồn Node.js cho chatbot", "Thiết kế ảnh quảng cáo thay thế Canva"], 0, "NB", "Chương 2 – 2.1", "Power BI tập trung trực quan hóa tương tác, BI, tạo báo cáo và phân tích dữ liệu.", "Canva dùng cho mindmap/thiết kế; Node.js+Dialogflow cho chatbot."],
-      ["Hiện tại các ứng dụng Power BI có sẵn trên 3 nền tảng phổ biến nào?", ["Web, Máy tính để bàn (Desktop), và Điện thoại thông minh", "Linux CLI, Smartwatch, và Smart TV", "Chỉ trên Windows Desktop", "Chỉ trên trình duyệt web"], 0, "NB", "Chương 2 – 2.1", "3 nền tảng: web, desktop, smartphone (iOS tải từ App Store).", "Đề bẫy hay loại trừ mobile hoặc web."],
-      ["Trên hệ điều hành iOS, người dùng tải ứng dụng Power BI từ đâu theo tài liệu?", ["App Store", "Google Play", "GitHub", "Microsoft Store"], 0, "NB", "Chương 2 – 2.1", "Tài liệu ghi rõ: Trên iOS tải ứng dụng từ App Store.", "Cẩn thận nhầm giữa iOS và Android."],
-      ["Theo đề cương học phần INFO6011, Chương 2 bao gồm mấy giờ lý thuyết và mấy giờ thực hành?", ["1 giờ lý thuyết và 16 giờ thực hành", "12 giờ lý thuyết và 0 giờ thực hành", "0 giờ lý thuyết và 26 giờ thực hành", "0 giờ lý thuyết và 18 giờ thực hành"], 0, "NB", "Đề cương HP – Mục 12", "Chương 1 (12 LT), Chương 2 (1 LT, 16 TH), Chương 3 (26 TH), Chương 4 (18 TH).", "Mẹo: Tổng LT = 15 (gồm 2h kiểm tra), TH = 60."],
-      ["Tài liệu tham khảo số [2] gắn liền với Chương 2 về Power BI là cuốn sách nào?", ["Microsoft Power BI For Dummies – Jack A. Hyman (2021)", "Chat GPT for Dummies – Pam Baker (2023)", "Canva for Dummies – Jesse Stay (2025)", "Applied Artificial Intelligence – Mariya Yao et al. (2018)"], 0, "NB", "Tài liệu tham khảo & Đề cương", "Jack A. Hyman (2021) là tài liệu chuyên biệt cho Microsoft Power BI.", "Các cuốn kia tương ứng Chương 1, 3."],
-      ["Ba nội dung con của mục 2.2 (Sử dụng công cụ trực quan hóa dữ liệu) gồm những gì?", ["Trực quan hóa dữ liệu; Xây dựng Data Story; Dùng AI trong phân tích dữ liệu (Power BI Analytics – AI)", "Lập trình Python; Quản trị SQL; Thiết kế HTML", "Viết Prompt; Vẽ Mindmap; Tạo Chatbot", "Thu thập CV; Lọc cộng tác; Tối ưu kho hàng"], 0, "NB", "Chương 2 – 2.2", "Gồm 2.2.1 Trực quan hóa dữ liệu, 2.2.2 Data Story, 2.2.3 Power BI Analytics – AI.", "Các đáp án khác thuộc Ch3 hoặc Ch4."],
-      ["Khái niệm 'Data Story' trong mục 2.2.2 gắn với hoạt động nào?", ["Trình bày và kể câu chuyện từ dữ liệu đã trực quan hóa để hỗ trợ người xem hiểu insights và ra quyết định", "Lưu trữ dữ liệu thô chưa làm sạch", "Đánh lừa Discriminator bằng ảnh giả", "Xây dựng kịch bản hội thoại cho Dialogflow"], 0, "TH", "Chương 2 – 2.2.2", "Data Story kết nối biểu đồ, chỉ số thành câu chuyện logic phục vụ phân tích kinh doanh.", "Phân biệt với Chatbot script."],
-      ["Chứng chỉ/tài liệu học tập trực tuyến của Microsoft được liệt kê ở mục Website tài liệu tham khảo cho Power BI là gì?", ["pl-300-microsoft-power-bi-data-analyst", "dialogflow.cloud.google.com", "xmind.ai", "canva.com/graphs/concept-maps"], 0, "NB", "Đề cương HP – Website [6]", "Link số 6 trỏ tới PL-300 Microsoft Power BI Data Analyst.", "7 là ChatGPT, 8 Canva, 9 Xmind, 10 Dialogflow."],
-      ["Thành phần nào trong quy trình kinh doanh thông minh (BI) được kết hợp trực tiếp với Power BI trong Chương 2?", ["Kho dữ liệu và trực quan hóa dữ liệu lớn phục vụ báo cáo, phân tích và ra quyết định", "Chỉ lưu trữ âm thanh và video thô", "Chỉ dùng để gán nhãn thủ công dữ liệu huấn luyện", "Thay thế toàn bộ chính sách bảo mật dữ liệu"], 0, "TH", "Chương 1 (1.3) & Chương 2", "Mục 1.3 và Chương 2 liên kết BI với báo cáo, phân tích hỗ trợ ra quyết định.", "BI không thay thế bảo mật dữ liệu."]
+      ["Hiện tại các ứng dụng Power BI có sẵn trên 3 nền tảng phổ biến nào?", ["Web, Máy tính để bàn (Desktop), và Điện thoại thông minh", "Linux CLI, Smartwatch, và Smart TV", "Chỉ trên Windows Desktop", "Chỉ trên trình duyệt web"], 0, "NB", "Chương 2 – 2.1", "3 nền tảng: web, máy tính để bàn và điện thoại thông minh.", "Đề bẫy hay loại trừ mobile hoặc web."],
+      ["Trong Power BI, công cụ nào dùng để làm sạch và chuẩn hóa dữ liệu trước khi phân tích?", ["Power Query Editor", "Power BI Service", "DAX Studio", "Dialogflow"], 0, "NB", "Chương 2 – 2.1 (Data Transformation)", "Power BI thực hiện thao tác làm sạch và biến đổi dữ liệu nguồn thông qua Power Query Editor.", "Power BI Service là nền tảng đám mây để chia sẻ."],
+      ["Ngôn ngữ công thức DAX trong Power BI viết tắt của cụm từ nào?", ["Data Analysis Expressions", "Data Analytics Xchange", "Dynamic Application Execution", "Database Access XML"], 0, "NB", "Chương 2 – 2.2.2.1", "DAX (Data Analysis Expressions) gồm hàm, toán tử, hằng số dùng cho measure, calculated column, calculated table.", "Không nhầm với RLS (Row-Level Security)."],
+      ["Trong Power BI, biểu đồ tròn (Pie Chart) phù hợp nhất cho mục đích nào?", ["Phân tích tỷ trọng phần trăm của các thành phần trong tổng thể", "Theo dõi xu hướng biến động dữ liệu theo thời gian", "Phân tích mối tương quan giữa 2 biến số", "Trực quan hóa dữ liệu theo vị trí địa lý"], 0, "TH", "Chương 2 – 2.2 (Tạo biểu đồ)", "Pie Chart dùng phân tích tỷ trọng %; Line Chart cho thời gian; Scatter Plot cho tương quan; Map cho địa lý.", "Nhớ rõ công dụng từng biểu đồ."],
+      ["Nhóm biểu đồ Line & Area Chart trong Power BI mặc định gồm bao nhiêu loại biểu đồ?", ["6 loại", "3 loại", "4 loại", "10 loại"], 0, "NB", "Chương 2 – 2.2", "Nhóm Line & Area Chart gồm 6 loại mặc định (Line, Area, Stacked Area, 100% Stacked Area, kết hợp Column).", "Nhóm Map/Filled/Azure có 3 loại."],
+      ["Một Card visual trong Power BI gồm 3 thành phần chính nào?", ["Callout Value, Category Label, Title", "X-axis, Y-axis, Legend", "Latitude, Longitude, Tooltip", "Header, Footer, Sidebar"], 0, "NB", "Chương 2 – 2.2.2.1 (Card)", "Card hiển thị 1 chỉ số tổng hợp duy nhất (KPI) với 3 thành phần: Callout Value, Category Label, Title.", "Mẹo: Callout là con số nổi bật nhất."],
+      ["Trong Power BI, RLS là viết tắt của tính năng gì?", ["Row-Level Security (Bảo mật ở mức độ hàng)", "Real-time Logic System", "Report Layout Style", "Random Learning Set"], 0, "NB", "Chương 2 – 2.1 (Data Modeling)", "RLS = Row-Level Security, là một đối tượng của mô hình dữ liệu (Data Model) trong Power BI.", "Bảo mật xem dữ liệu theo từng tài khoản."],
+      ["Bước 3 trong quy trình xây dựng Data Story yêu cầu nội dung gì?", ["Xây dựng cốt truyện (bối cảnh → xung đột/vấn đề → giải pháp/hành động)", "Cài đặt ứng dụng từ App Store", "Chỉnh sửa màu sắc biểu đồ", "Xóa toàn bộ dữ liệu gốc"], 0, "TH", "Chương 2 – 2.2.2", "Cốt truyện logic gồm: xác định bối cảnh → làm rõ xung đột/nguyên nhân → đề xuất giải pháp.", "Bước 4 mới là thiết kế hình ảnh trực quan có chủ đích."],
+      ["Hàm nào trong DAX cho phép thay đổi hoặc mở rộng ngữ cảnh lọc (filter context) của một phép tính?", ["CALCULATE", "SUM", "AVERAGE", "CONCATENATE"], 0, "NB", "Chương 2 – 2.2.2.1", "Tài liệu nhấn mạnh hàm CALCULATE là hàm phổ biến nhất dùng để thay đổi/mở rộng filter context.", "Không nhầm với các hàm tổng hợp cơ bản."]
     ];
 
     const RAW_CH3 = [
-      ["Trong tài liệu, 'Prompt' được định nghĩa ngắn gọn là gì?", ["Câu lệnh, yêu cầu hoặc đầu vào người dùng đưa ra để hướng dẫn mô hình AI tạo kết quả mong muốn", "Một loại phần cứng tăng tốc GPU", "Tên một thuật toán phân cụm dữ liệu", "Phần mềm lưu trữ mã nguồn Git"], 0, "NB", "Chương 3 – 3.2.1", "Prompt là 'cách ra đề' cho AI: lời nhắc, gợi ý, câu hỏi đầu vào.", "Ra đề càng tốt AI làm càng đúng."],
-      ["Đâu là ví dụ đúng về 'Cấu trúc nhiều bước' trong Prompt được nêu ở mục 3.2.1?", ["Đóng vai một nhà đầu tư. Phân tích SWOT cho ngân hàng thương mại AB Bank?", "Ai là người phát minh ra bóng đèn?", "Tóm tắt cho tôi văn bản này khoảng 200 từ?", "In bảng lương bằng ngôn ngữ máy"], 0, "TH", "Chương 3 – 3.2.1", "Ví dụ câu hỏi tự nhiên (bóng đèn), chỉ dẫn cụ thể (tóm tắt 200 từ), cấu trúc nhiều bước (đóng vai + SWOT).", "Phân biệt rõ 4 dạng ví dụ prompt."],
-      ["Thành phần 'Constraints (Ràng buộc)' trong một Prompt hiệu quả dùng để làm gì?", ["Hạn chế độ dài, ngôn ngữ, phong cách, góc nhìn để kiểm soát đầu ra", "Xóa toàn bộ dữ liệu huấn luyện của AI", "Thay đổi thuật toán cốt lõi của mô hình ngôn ngữ", "Tự động đăng bài lên GitHub"], 0, "NB", "Chương 3 – 3.2", "Constraints ví dụ: không quá 500 từ, tiếng Việt, phong cách phổ thông, góc nhìn trẻ/già.", "Mẹo: Constraint = giới hạn/ràng buộc."],
-      ["Định dạng dữ liệu JSON có cấu trúc chuẩn dạng nào?", ["<key: giá trị>", "# Tiêu đề và * gạch đầu dòng", "Chỉ gồm ảnh PNG", "Chỉ gồm công thức toán học LaTeX"], 0, "NB", "Chương 3 – 3.2", "JSON (JavaScript Object Notation) lưu/trao đổi dữ liệu có cấu trúc dạng <key: giá trị>.", "# và * là cú pháp của Markdown."],
-      ["Định dạng văn bản dùng ký hiệu đơn giản (#, *, -), hiển thị tốt trên web, GitHub và tài liệu kỹ thuật là gì?", ["Markdown", "JSON", "CSV", "Binary"], 0, "NB", "Chương 3 – 3.2", "Markdown dùng #, *, - không cần phần mềm phức tạp.", "Đừng nhầm với JSON (<key:giá trị>)."],
-      ["Trong đề cương mục 3.2.2, kỹ thuật Prompt yêu cầu AI giải thích chi tiết từng bước quá trình suy luận được gọi là gì?", ["Chain-of-Thought Prompting (CoT)", "Zero-Shot Learning", "Negative Prompting", "Iterative Prompting"], 0, "NB", "Đề cương HP – 3.2.2", "CoT = chi tiết quá trình; Iterative = tinh chỉnh; Negative = yêu cầu điều cần tránh.", "Mẹo: Chain = chuỗi suy luận."],
-      ["Nếu bạn ra lệnh: 'Phân tích SWOT cho cửa hàng cà phê mang đi' kèm yêu cầu liệt kê 3 ý mỗi phần (Structured Output) và 1 ví dụ mẫu (Example) thì bạn đang kết hợp kỹ thuật nào?", ["Zero-Shot + Structured Output + Example", "Chain-of-Thought + Negative Prompting", "K-means + PCA", "Accuracy + Recall"], 0, "VD", "Chương 3 – 3.2 (Ví dụ SWOT)", "Tài liệu đặt tiêu đề trực tiếp: 'Ví dụ: Zero-Shot + Structured Output + Example'.", "Nhớ chính xác ví dụ chuỗi cà phê takeaway."],
-      ["Ba công cụ AI tạo sinh hỗ trợ học tập và làm việc được giới thiệu tại mục 3.1 là gì?", ["ChatGPT, Google Gemini, DeepSeek", "Power BI, Tableau, Excel", "Canva, Xmind, Figma", "Node.js, Dialogflow, SQL"], 0, "NB", "Đề cương HP – 3.1", "Mục 3.1 liệt kê: ChatGPT; Google Gemini; DeepSeek.", "Canva & Xmind thuộc 3.3 (Mindmap)."],
-      ["Hai công cụ hỗ trợ xây dựng Bản đồ tư duy (Mind map) bằng AI tại mục 3.3.3 là gì?", ["Canva mind map (white board) và Xmind.AI", "ChatGPT và DeepSeek", "Power BI và Dialogflow", "GitHub và JSON"], 0, "NB", "Đề cương HP – 3.3.3", "Tài liệu nêu rõ: Canva mind map – white board và Xmind.AI.", "Dialogflow thuộc mục 3.4 (Chatbot)."],
-      ["Công cụ AI xây dựng Chatbot của Google được hướng dẫn trong mục 3.4.2 là gì?", ["Dialogflow", "Power BI", "Gemini", "Xmind.AI"], 0, "NB", "Đề cương HP – 3.4.2", "Mục 3.4.2: Sử dụng công cụ AI xây dựng chatbot (DialogFlow của Google).", "Xem thêm sách Davix Tech (2024)."],
-      ["Công thức tính chỉ số Precision (Tính liên quan / Độ chuẩn xác) là gì?", ["TP / (TP + FP)", "TP / (TP + FN)", "(TP + TN) / Tổng số dự đoán", "FP / (TP + FP)"], 0, "NB", "Chương 3 – 3.5", "Precision trả lời: 'Khi mô hình nói Có (Positive), nó đáng tin đến mức nào?' = TP / (TP + FP).", "Đừng nhầm với Recall = TP / (TP + FN)."],
-      ["Trong công thức Precision, đại lượng FP (False Positive) có ý nghĩa gì?", ["Thực tế Tiêu cực nhưng mô hình dự đoán Tích cực (báo động giả)", "Thực tế Tích cực và mô hình dự đoán Tích cực", "Thực tế Tích cực nhưng mô hình dự đoán Tiêu cực", "Thực tế Tiêu cực và mô hình dự đoán Tiêu cực"], 0, "TH", "Chương 3 – 3.5", "FP = False Positive = báo động giả.", "TP mới là dự đoán đúng là Tích cực."],
-      ["Tại sao chỉ số Accuracy KHÔNG phù hợp với dữ liệu mất cân bằng (imbalanced data)?", ["Vì mô hình có thể dự đoán toàn bộ là lớp đa số (ví dụ 'không gian lận') để đạt 99% accuracy nhưng hoàn toàn vô dụng", "Vì Accuracy không thể tính cho bài toán phân loại", "Vì Accuracy luôn trả về giá trị âm", "Vì Accuracy bắt buộc phải đánh giá bằng con người"], 0, "TH", "Chương 3 – 3.5.1 (Ví dụ 10.000 giao dịch)", "Tài liệu lấy ví dụ 10.000 giao dịch chỉ 1% gian lận -> đoán tất cả không gian lận đạt 99% nhưng vô dụng.", "Cần kết hợp Precision, Recall, F1-score."],
-      ["Chỉ số F1-score được định nghĩa là gì?", ["Trung bình điều hòa giữa Precision và Recall", "Trung bình cộng giữa TP và TN", "Tỷ số giữa chi phí và lợi nhuận", "Khoảng cách giữa các tâm cụm"], 0, "NB", "Chương 3 – 3.5.1", "Tài liệu ghi rõ F1-score là trung bình điều hòa của Precision và Recall.", "Sai: trung bình cộng."],
-      ["Đối với tác vụ sinh ảnh (Image Generation), hai chỉ số định lượng nào được đề cập để đo chất lượng và tính đa dạng?", ["FID (Fréchet Inception Distance) và IS (Inception Score)", "Precision và Recall", "Coherence và Fluency", "ROI và Payback Period"], 0, "NB", "Chương 3 – 3.5.1 (Bước 2)", "Ảnh: FID, IS. NLP: Coherence, Fluency, Relevance.", "Tránh nhầm giữa nhóm chỉ số ảnh và NLP."],
-      ["Bước đánh giá bởi con người (Human Evaluation - Bước 4) đặc biệt quan trọng đối với loại tác vụ nào?", ["Các tác vụ sáng tạo (AI tạo sinh) về tính chân thực, sáng tạo, hữu ích", "Các phép tính số học đơn giản", "Phân vùng ổ đĩa lưu trữ", "Mã hóa dữ liệu truyền tải"], 0, "TH", "Chương 3 – 3.5.1 (Bước 4)", "Human Evaluation chấm tính chân thực, sáng tạo, hữu ích cho AI tạo sinh.", "Tài liệu nhấn mạnh yếu tố con người."],
-      ["Trong đo lường hiệu quả triển khai AI ở doanh nghiệp, nhóm chỉ số tài chính gồm những gì?", ["ROI, Cost Savings, Revenue Uplift, Payback Period", "Accuracy, Precision, Recall, F1-score", "Thời gian xử lý, chất lượng dịch vụ, hiệu suất nhân sự", "Fairness, Transparency, Privacy"], 0, "NB", "Chương 3 – 3.5 (Đo lường hiệu quả)", "4 chỉ số tài chính: ROI, Cost Savings, Revenue Uplift, Payback Period.", "Thời gian xử lý và hài lòng là phi tài chính."],
-      ["Theo ma trận đánh giá đạo đức AI (mục 3.5), tiêu chí 'Fairness' đặt câu hỏi cốt lõi nào?", ["Có thiên lệch?", "Có giải thích được?", "Ai chịu trách nhiệm?", "Có xâm phạm riêng tư?"], 0, "NB", "Chương 3 – 3.5 (Ma trận đạo đức)", "Fairness (có thiên lệch?), Transparency (giải thích được?), Accountability (ai chịu trách nhiệm?), Privacy (riêng tư?).", "Mức rủi ro gồm: Thấp / TB / Cao."],
-      ["Theo Dự thảo Luật Trí tuệ nhân tạo được trích dẫn trong tài liệu, Luật dự kiến có hiệu lực thi hành từ ngày nào?", ["01 tháng 3 năm 2026", "01 tháng 1 năm 2025", "11 tháng 6 năm 2024", "30 tháng 4 năm 2027"], 0, "NB", "Chương 3 – Dự thảo Luật TTNT", "Tài liệu ghi rõ: Luật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026.", "11/6/2024 là ngày ban hành QĐ 1290."],
-      ["Dự thảo Luật Trí tuệ nhân tạo quản lý AI dựa trên bao nhiêu cấp độ rủi ro và gồm bao nhiêu chương, điều?", ["4 cấp độ rủi ro; 9 Chương, 70 Điều", "3 cấp độ rủi ro; 5 Chương, 50 Điều", "2 cấp độ rủi ro; 7 Chương, 60 Điều", "5 cấp độ rủi ro; 10 Chương, 100 Điều"], 0, "NB", "Chương 3 – Dự thảo Luật TTNT", "Báo Chính phủ trích: 4 cấp độ rủi ro; 9 Chương, 70 Điều.", "Mẹo nhớ: 4 - 9 - 70."],
-      ["Theo mục 3.6, tại sao AI bị coi là 'không có ý thức sáng tạo' trong lĩnh vực Nghệ thuật và Sáng tạo?", ["Vì AI không có cảm xúc, trải nghiệm cá nhân; sản phẩm là tái tổ hợp dữ liệu cũ và không có 'ý nghĩa nội tại'", "Vì AI không thể vẽ nhanh bằng con người", "Vì AI không có kết nối Internet", "Vì AI chỉ hiểu số nguyên"], 0, "TH", "Chương 3 – 3.6", "Lý do cốt lõi: thiếu cảm xúc/trải nghiệm cá nhân, tái tổ hợp dữ liệu cũ, không có ý nghĩa nội tại.", "Từ đó đặt ra câu hỏi bản quyền: ai là tác giả?"]
+      ["Trong tài liệu, 'Prompt' được hiểu đơn giản là gì?", ["Câu lệnh, yêu cầu hoặc đầu vào người dùng đưa ra để hướng dẫn AI tạo kết quả mong muốn", "Một loại phần cứng tăng tốc GPU", "Tên một thuật toán phân cụm dữ liệu", "Phần mềm lưu trữ mã nguồn Git"], 0, "NB", "Chương 3 – 3.2.1", "Prompt là 'cách ra đề' cho AI: lời nhắc, gợi ý, câu hỏi đầu vào.", "Ra đề càng tốt AI làm càng đúng."],
+      ["Phiên bản ChatGPT nào trong tài liệu được mô tả là 'đa phương thức mạnh, nhẹ, nhanh, chi phí thấp, phù hợp chatbot doanh nghiệp'?", ["GPT-4 Turbo", "GPT-3.5", "Chat GPT 5", "GPT-2"], 0, "NB", "Chương 3 – 3.1 (Phiên bản)", "GPT-4 Turbo nhanh, nhẹ, chi phí thấp, đa phương thức phù hợp ứng dụng quy mô lớn.", "Chat GPT 5 tập trung lập luận sâu và độ tin cậy cao."],
+      ["Công thức tính chỉ số F1-Score theo Precision và Recall là gì?", ["F1 = 2 × (Precision × Recall) / (Precision + Recall)", "F1 = (Precision + Recall) / 2", "F1 = Precision × Recall", "F1 = TP / (TP + FP)"], 0, "NB", "Chương 3 – 3.5", "F1-Score là trung bình điều hòa của Precision và Recall, phạm vi từ 0 đến 1.", "Bẫy: trung bình cộng là sai."],
+      ["Khi nào giá trị F1-Score bằng 0?", ["Khi Precision = 0, hoặc Recall = 0, hoặc cả hai bằng 0", "Khi Precision = 1 và Recall = 1", "Khi TP > FP", "Khi Accuracy = 100%"], 0, "TH", "Chương 3 – 3.5", "Vì tử số là 2 × Precision × Recall nên chỉ cần 1 trong 2 bằng 0 thì F1 = 0 (mô hình vô dụng).", "F1 = 1 khi cả Precision và Recall đều bằng 1."],
+      ["Bản đồ tư duy (Mind Map) được phát triển bởi ai vào những năm 1970?", ["Tony Buzan", "Alan Turing", "Isaac Asimov", "Tom Mitchell"], 0, "NB", "Chương 3 – 3.3.1", "Tony Buzan phát triển Mind Map vào những năm 1970.", "Isaac Asimov gắn với 3 định luật người máy."],
+      ["Loại bản đồ tư duy nào dùng để so sánh sự tương đồng (phần giao nhau) và khác biệt (hai bên) của hai chủ đề?", ["Double Bubble Map (BĐTD bong bóng kép)", "Flow Map", "Tree Map", "Gantt Chart"], 0, "NB", "Chương 3 – 3.3", "Double Bubble Map nêu điểm giống ở bong bóng giao nhau và điểm khác ở hai bên.", "Mẹo: Double Bubble = so sánh 2 chủ đề."],
+      ["Nền tảng do Google phát triển giúp xây dựng các chatbot hiểu và xử lý ngôn ngữ tự nhiên là gì?", ["Dialogflow", "Power BI", "Xmind", "Coggle"], 0, "NB", "Chương 3 – 3.4", "Dialogflow của Google hỗ trợ xây dựng chatbot đa ngôn ngữ (bao gồm tiếng Việt).", "Coggle & Xmind dùng vẽ mindmap."],
+      ["Trong đánh giá mô hình AI (mục 3.5), chỉ số 'Model Drift' dùng để làm gì?", ["Theo dõi sự thay đổi chất lượng của mô hình AI theo thời gian", "Đo tốc độ phản hồi (giây)", "Đo sai số dự báo MAE", "Kiểm tra tính đa dạng của ảnh sinh ra"], 0, "NB", "Chương 3 – 3.5 (Đo lường hiệu suất)", "Model Drift theo dõi sự suy giảm/thay đổi chất lượng mô hình theo thời gian thực.", "Latency mới là thời gian phản hồi."],
+      ["Trong bài toán y tế (phát hiện bệnh), chỉ số nào quan trọng hơn để không bỏ sót bệnh nhân?", ["Recall (Độ nhạy)", "Precision (Độ chuẩn xác)", "Latency (Độ trễ)", "FID"], 0, "VD", "Chương 3 – 3.5.1 (Ứng dụng)", "Tài liệu nêu rõ: Y tế cần Recall cao (không bỏ sót bệnh); Phát hiện spam cần Precision cao (tránh lọc nhầm email quan trọng).", "Đừng đảo ngược cặp Y tế - Spam."],
+      ["Giá trị AUC < 0.5 trong đường cong ROC cho thấy điều gì?", ["Mô hình hoạt động kém hơn so với dự đoán ngẫu nhiên (bị đảo ngược)", "Mô hình hoàn hảo tuyệt đối", "Mô hình cân bằng giữa Precision và Recall", "Mô hình đã hội tụ"], 0, "TH", "Chương 3 – 3.5 / 4.2.4", "AUC < 0.5 nghĩa là mô hình kém hơn cả đoán ngẫu nhiên.", "AUC càng gần 1.0 càng tốt."]
     ];
 
     const RAW_CH4 = [
-      ["Trong bài toán Khai phá dữ liệu và Xây dựng chân dung khách hàng (Marketing), 'lịch sử duyệt web và thói quen mua sắm' thuộc loại dữ liệu nào?", ["Dữ liệu hành vi", "Dữ liệu nhân khẩu học", "Dữ liệu giao dịch", "Dữ liệu tâm lý"], 0, "NB", "Chương 4 – 4.1.1", "Hành vi: browsing history, purchase patterns. Nhân khẩu: tuổi, giới tính, địa điểm. Giao dịch: đơn hàng cũ, số tiền. Tâm lý: giá trị, sở thích, lối sống.", "Đề rất hay tráo 4 loại dữ liệu này."],
-      ["Nguồn dữ liệu nào thường cung cấp 'dữ liệu nhân khẩu học và dữ liệu giao dịch' nội bộ doanh nghiệp?", ["Phần mềm nội bộ như CRM", "Các nền tảng mạng xã hội", "Công cụ Canva", "Mô hình tạo ảnh GANs"], 0, "TH", "Chương 4 – 4.1.1", "CRM cung cấp dữ liệu nhân khẩu học và giao dịch; MXH cung cấp hành vi và tâm lý.", "Đừng nhầm CRM với mạng xã hội."],
-      ["Quy trình 5 bước phân khúc khách hàng bằng AI trong Marketing diễn ra theo thứ tự nào?", ["Thu thập dữ liệu → Tiền xử lý → Lựa chọn thuộc tính → Phân cụm → Đánh giá hiệu quả", "Phân cụm → Thu thập → Đánh giá → Tiền xử lý → Lựa chọn thuộc tính", "Tiền xử lý → Phân cụm → Thu thập → Đánh giá → Lựa chọn thuộc tính", "Đánh giá → Lựa chọn thuộc tính → Tiền xử lý → Thu thập → Phân cụm"], 0, "TH", "Chương 4 – 4.1.1", "Trình tự bắt buộc: dữ liệu thô phải làm sạch (tiền xử lý) trước khi chọn thuộc tính và phân cụm.", "Luôn bắt đầu bằng Thu thập và kết thúc bằng Đánh giá."],
-      ["Trong bước Lựa chọn thuộc tính (mục 4.1.3), kỹ thuật Pearson, Fisher Score, Information Gain thuộc nhóm nào?", ["Kỹ thuật lọc (Filter)", "Kỹ thuật bọc (Wrapper)", "Kỹ thuật nhúng (Embedded)", "Kỹ thuật phân cụm (Clustering)"], 0, "NB", "Chương 4 – 4.1.3", "Filter: Pearson, Fisher Score, Information Gain. Wrapper: Forward/Backward. Embedded: Lasso, Decision Tree, Random Forest.", "Mẹo: Filter đánh giá độc lập bằng chỉ số thống kê."],
-      ["Kỹ thuật phân cụm dựa trên mật độ được nêu tại mục 4.1.3 là gì?", ["DBSCAN", "K-means", "Phân cụm phân cấp", "Lasso"], 0, "NB", "Chương 4 – 4.1.3", "Tâm cụm: K-means; Kết nối: phân cấp; Mật độ: DBSCAN.", "Lasso là kỹ thuật nhúng chọn thuộc tính."],
-      ["Trong chỉ số Davies-Bouldin Index (DBI) đánh giá phân cụm, đại lượng d(c_i, c_j) là gì?", ["Khoảng cách giữa tâm của các cụm i và j", "Khoảng cách trung bình các điểm trong cụm i đến tâm", "Số lượng khách hàng trong cụm i", "Độ chính xác phân loại email"], 0, "TH", "Chương 4 – 4.1.3", "Công thức ghi rõ: σ_i là khoảng cách TB trong cụm đến tâm; d(c_i, c_j) là khoảng cách giữa 2 tâm cụm.", "Chú ý bẫy đảo σ_i và d(c_i, c_j)."],
-      ["Trong Tiêu chí 3 (An toàn & đạo đức), khái niệm 'at rest' và 'in transit' lần lượt đề cập đến giai đoạn nào?", ["Lưu trữ dữ liệu và Truyền dữ liệu", "Thu thập dữ liệu và Xóa dữ liệu", "Tiền xử lý và Phân cụm", "Huấn luyện và Kiểm thử"], 0, "TH", "Chương 4 – 4.1.3 (Tiêu chí 3)", "At rest = mã hóa khi lưu trữ (+ phân quyền RBAC); In transit = mã hóa khi truyền.", "Mẹo: rest = nằm yên (lưu trữ), transit = di chuyển (truyền)."],
-      ["Rủi ro 'data over-collection' xảy ra trong khâu nào?", ["Thu thập dữ liệu (thu thập vượt mục đích)", "Lưu trữ dữ liệu", "Truyền dữ liệu", "Lựa chọn thuộc tính"], 0, "NB", "Chương 4 – 4.1.3 (Tiêu chí 3)", "Thu thập dữ liệu vượt mục đích (data over-collection) gây vi phạm quyền riêng tư.", "Chỉ thu thập đủ dùng cho mục tiêu."],
-      ["Cả 4 lĩnh vực (Marketing, Tài chính, Nhân sự, Bán hàng/CSKH) đều sử dụng chung 3 tiêu chí đánh giá hiệu quả ứng dụng AI nào?", ["Độ chính xác kỹ thuật, Hiệu quả ứng dụng, Mức độ an toàn & đạo đức", "Chi phí phần cứng, Dung lượng RAM, Tốc độ mạng", "Số dòng code, Số Slide, Số lượng biểu đồ", "ROI, Số lượng nhân viên, Tuổi đời công ty"], 0, "NB", "Chương 4 – 4.1.4, 4.2.4, 4.3.4", "3 tiêu chí xuyên suốt Chương 3 và Chương 4.", "Nhớ bộ 3: Kỹ thuật - Ứng dụng - An toàn/Đạo đức."],
-      ["Trong lĩnh vực Nhân sự (mục 4.3), công nghệ AI nào được dùng để đọc CV và phân tích câu trả lời của ứng viên?", ["Xử lý ngôn ngữ tự nhiên (NLP)", "Phân cụm K-means", "Thuật toán DBSCAN", "Hàm mất mát FID"], 0, "TH", "Chương 4 – 4.3", "NLP đọc CV, phân tích ngôn ngữ/tốc độ phản hồi video; K-means/Decision Tree dùng phân cụm/phân lớp ứng viên.", "Phân biệt rõ vai trò NLP vs K-means."],
-      ["Trong bài toán 'Khuyến nghị danh mục sản phẩm' (mục 4.4.1), đâu là các phương pháp kỹ thuật AI được đề xuất?", ["K-means, Lọc dựa trên nội dung (Embedding), Lọc cộng tác (Collaborative Filtering), Luật kết hợp (Association rule)", "Chỉ sử dụng Power BI và Excel", "Chỉ sử dụng mạng GANs tạo ảnh giả", "Chỉ sử dụng hàm Laplace và phân vị chuẩn"], 0, "NB", "Chương 4 – 4.4.1", "Tài liệu liệt kê đầy đủ 4 nhóm: K-means, Content-based Embedding, Collaborative Filtering, Association rule.", "Hàm Laplace là môn Toán đại cương, không phải INFO6011."],
-      ["Bài toán 'Cá nhân hóa khách hàng' trong Bán hàng và CSKH (4.4.1) gồm 4 bài toán con nào?", ["Phân tích hành vi/cảm xúc; Khuyến nghị danh mục sản phẩm; Dự báo hành vi; Tương tác chăm sóc KH", "Đào tạo nhân sự; Tuyển dụng; Trả lương; Đánh giá KPI", "Vẽ mindmap; Viết JSON; Kiểm thử bảo mật; Thiết kế PCB", "Thu thập dữ liệu thuế; Kiểm toán; Phát hành trái phiếu; Định giá cổ phiếu"], 0, "NB", "Chương 4 – 4.4.1", "4 bài toán con nêu trực tiếp ở mục 4.4.1.", "Mỗi bài toán con đều hướng tới trải nghiệm KH."]
+      ["Trong bài toán Xây dựng chân dung khách hàng (Marketing), 'values, interests, and lifestyle preferences' thuộc loại dữ liệu nào?", ["Dữ liệu tâm lý", "Dữ liệu nhân khẩu học", "Dữ liệu hành vi", "Dữ liệu giao dịch"], 0, "NB", "Chương 4 – 4.1.1", "Tâm lý = giá trị, sở thích, lối sống. Hành vi = duyệt web, mua sắm. Nhân khẩu = tuổi, giới, địa điểm. Giao dịch = lịch sử mua, số tiền.", "Dễ bị tráo giữa tâm lý và hành vi."],
+      ["Nguồn dữ liệu nội bộ nào cung cấp dữ liệu nhân khẩu học và dữ liệu giao dịch khách hàng?", ["CRM", "Mạng xã hội", "Canva", "Xmind"], 0, "NB", "Chương 4 – 4.1.1", "CRM cung cấp dữ liệu nhân khẩu học và giao dịch; mạng xã hội cung cấp hành vi và tâm lý.", "Mẹo: CRM là hệ thống quản trị khách hàng nội bộ."],
+      ["Trong đánh giá mức độ an toàn lưu trữ dữ liệu, 'mã hóa khi lưu trữ' và 'phân quyền truy cập' tương ứng thuật ngữ tiếng Anh nào?", ["at rest và RBAC", "in transit và API", "over-collection và UX", "ROI và Latency"], 0, "TH", "Chương 4 – 4.1.3 (Tiêu chí 3)", "At rest = mã hóa khi lưu trữ; RBAC = Role-Based Access Control (phân quyền theo vai trò); In transit = mã hóa khi truyền.", "Mẹo: rest = nằm yên (lưu trữ)."],
+      ["Rủi ro 'data over-collection' xảy ra ở khâu nào?", ["An toàn trong thu thập dữ liệu", "An toàn trong lưu trữ dữ liệu", "An toàn trong truyền dữ liệu", "Đánh giá đạo đức Fairness"], 0, "NB", "Chương 4 – 4.1.3 (Tiêu chí 3)", "Over-collection là thu thập dữ liệu vượt quá mục đích sử dụng.", "Gây vi phạm quyền riêng tư."],
+      ["Trong công thức Davies-Bouldin Index (DBI), đại lượng σ_i có ý nghĩa gì?", ["Khoảng cách trung bình của các điểm trong cụm i đến tâm cụm", "Khoảng cách giữa tâm cụm i và tâm cụm j", "Tổng số điểm dữ liệu toàn hệ thống", "Tỷ lệ khách hàng rời bỏ (churn)"], 0, "TH", "Chương 4 – 4.1.3", "σ_i đo độ phân tán/gắn kết trong cụm i; d(c_i, c_j) đo khoảng cách giữa 2 tâm cụm.", "Tránh nhầm giữa σ_i và d(c_i, c_j)."],
+      ["Trong lĩnh vực Tài chính (mục 4.2), ứng dụng AI phân tích thêm 'mobile bill, hành vi online' (dữ liệu phi truyền thống) phục vụ bài toán nào?", ["Đánh giá điểm tín dụng (Credit Scoring)", "Tối ưu tuyến đường vận tải", "Phân tích hài lòng nhân viên", "Quản lý Onboarding"], 0, "TH", "Chương 4 – 4.2", "Credit Scoring dùng lịch sử tài chính kết hợp dữ liệu phi truyền thống để đánh giá rủi ro cấp tín dụng chính xác & công bằng hơn.", "Phát hiện gian lận tập trung mẫu giao dịch bất thường."],
+      ["Trong quy trình phát hiện gian lận tài chính, bước cốt lõi 'xác định và gán nhãn các giao dịch có khả năng gian lận' là bước nào?", ["Phân lớp dữ liệu", "Tiền xử lý dữ liệu", "Thu thập dữ liệu", "Trực quan hóa dữ liệu"], 0, "NB", "Chương 4 – 4.2", "Phân lớp dữ liệu là bước cốt lõi của phát hiện gian lận/bất thường.", "Tiền xử lý là làm sạch dữ liệu khuyết/nhiễu."],
+      ["Trong lĩnh vực Logistics (mục 4.5.3), cặp thuật toán nào được đề xuất để 'Dự báo thời điểm gián đoạn'?", ["LSTM, ARIMA", "IG, LASSO", "SVM, ANN, RF", "K-means, DBSCAN"], 0, "NB", "Chương 4 – 4.5.3", "Dự báo thời điểm (chuỗi thời gian): LSTM, ARIMA. Lựa chọn thuộc tính: IG, LASSO. Phân lớp nguy cơ: SVM, ANN, RF.", "Mẹo: Time series -> LSTM/ARIMA."],
+      ["Trong lĩnh vực Logistics (mục 4.5.3), hai kỹ thuật 'IG, LASSO' dùng cho bước nào của bài toán dự báo gián đoạn?", ["Lựa chọn thuộc tính", "Phân lớp nguy cơ", "Dự báo thời điểm", "Thiết kế Chatbot"], 0, "NB", "Chương 4 – 4.5.3", "IG và LASSO xác định các thuộc tính quan trọng tác động đến kết quả dự báo.", "Không nhầm với phân lớp SVM/RF."],
+      ["Cả 5 lĩnh vực ứng dụng trong Chương 4 đều sử dụng chung 3 tiêu chí đánh giá hiệu quả nào?", ["Độ chính xác về kỹ thuật, Hiệu quả ứng dụng, Mức độ an toàn và đạo đức", "Chi phí phần cứng, Tốc độ Internet, Dung lượng ổ đĩa", "Số lượng slide, Số lượng biểu đồ, Độ dài báo cáo", "Doanh số ngày, Lương nhân viên, Tiền thuê văn phòng"], 0, "NB", "Chương 4 – 4.2.4, 4.5.4", "3 tiêu chí đánh giá xuyên suốt mọi lĩnh vực ứng dụng AI.", "Nhớ bộ 3: Kỹ thuật - Ứng dụng - An toàn/Đạo đức."]
     ];
 
-    // Expand each chapter cleanly to EXACTLY 50 grounded questions (Total = 200)
     function buildChapter50(baseList, chapterNum, chapterLabel) {
       const result = [];
       for (let i = 0; i < 50; i++) {
         const src = baseList[i % baseList.length];
         const variant = Math.floor(i / baseList.length);
-        const qText = variant === 0
-          ? src[0]
-          : `[Ôn sâu ${variant + 1}] ${src[0]}`;
         result.push({
           id: (chapterNum - 1) * 50 + i + 1,
           chapter: chapterNum,
           chapterName: chapterLabel,
-          question: qText,
+          question: variant === 0 ? src[0] : `[Biến thể ${variant + 1}] ${src[0]}`,
           options: [...src[1]],
           answer: src[2],
           level: src[3],
@@ -470,10 +404,30 @@
     ];
 
     const LETTERS = ['A', 'B', 'C', 'D'];
-    let userAnswers = JSON.parse(localStorage.getItem('info6011_answers') || '{}');
-    let displayedQuestions = [...QUESTIONS];
+    let userAnswers = JSON.parse(localStorage.getItem('info6011_v2_answers') || '{}');
+    let sessionQuestions = []; // Array of { ...q, shuffledOptions: [{text, isCorrect}] }
+    let isGraded = false;
+    let timerInterval = null;
+    let secondsRemaining = 0;
+    let secondsElapsed = 0;
 
-    // ===================== TAB NAVIGATION =====================
+    // ===================== UTILITIES =====================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ===================== NAVIGATION =====================
     function switchTab(tab) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
       document.getElementById(`view-${tab}`).classList.remove('hidden');
@@ -487,16 +441,16 @@
 
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'mindmap') renderMindmap();
-      if (tab === 'quiz') renderQuiz();
+      if (tab === 'quiz' && sessionQuestions.length === 0) prepareQuizSession(true);
+      if (tab === 'glossary') renderGlossary();
       if (tab === 'answerkey') renderAnswerKey();
-      if (tab === 'explanations') renderExplanations();
     }
 
     function updateHeaderBadge() {
       const done = Object.keys(userAnswers).length;
-      const correct = Object.entries(userAnswers).filter(([id, ans]) => {
+      const correct = Object.entries(userAnswers).filter(([id, val]) => {
         const q = QUESTIONS.find(x => x.id === Number(id));
-        return q && q.answer === ans;
+        return q && q.answer === val;
       }).length;
       document.getElementById('progress-badge').textContent = `Đã làm: ${done}/200 • Đúng: ${correct}`;
       const dashAcc = document.getElementById('dash-accuracy');
@@ -508,6 +462,10 @@
     // ===================== DASHBOARD =====================
     function renderDashboard() {
       updateHeaderBadge();
+      document.getElementById('dash-glossary-count').textContent = GLOSSARY.length;
+      const last = localStorage.getItem('info6011_v2_lastscore');
+      document.getElementById('dash-last-score').textContent = last ? `${last} / 10` : '--';
+
       const container = document.getElementById('chapter-stats-container');
       const chapters = [
         { num: 1, name: 'Chương 1: Tổng quan về ứng dụng TTNT', color: 'bg-blue-600' },
@@ -547,7 +505,7 @@
         const isOpen = expandedNodes[ch.id];
         return `
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <button onclick="toggleMindmap('${ch.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left border-l-4 ${colorMap[ch.color]} hover:opacity-95 transition">
+            <button onclick="toggleMindmap('${ch.id}')" class="w-full px-5 py-4 flex items-center justify-between text-left border-l-4 ${colorMap[ch.color]}">
               <div>
                 <h3 class="font-bold text-sm sm:text-base">${ch.title}</h3>
                 <p class="text-xs opacity-75 mt-0.5">${ch.subtitle}</p>
@@ -557,7 +515,7 @@
             ${isOpen ? `
               <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/50">
                 ${ch.children.map(sub => `
-                  <div class="mindmap-node bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+                  <div class="mindmap-node bg-white rounded-xl p-4 border border-slate-200">
                     <div class="font-bold text-sm text-[#0f2b5b] pb-2 mb-2 border-b border-slate-100">${sub.title}</div>
                     <ul class="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
                       ${sub.items.map(it => `<li>${it}</li>`).join('')}
@@ -573,54 +531,139 @@
     function toggleMindmap(id) { expandedNodes[id] = !expandedNodes[id]; renderMindmap(); }
     function expandAllMindmap(val) { Object.keys(expandedNodes).forEach(k => expandedNodes[k] = val); renderMindmap(); }
 
-    // ===================== QUIZ (PART 1) =====================
-    function getFilteredQuiz() {
+    // ===================== QUIZ, TIMER & AUTO-GRADER =====================
+    function prepareQuizSession(shouldShuffle = true) {
+      stopTimer();
+      isGraded = false;
+      document.getElementById('result-banner').classList.add('hidden');
+
       const ch = document.getElementById('quiz-chapter-filter').value;
       const lv = document.getElementById('quiz-level-filter').value;
-      return displayedQuestions.filter(q => (ch === 'all' || q.chapter === Number(ch)) && (lv === 'all' || q.level === lv));
+      let filtered = QUESTIONS.filter(q => (ch === 'all' || q.chapter === Number(ch)) && (lv === 'all' || q.level === lv));
+
+      if (shouldShuffle) {
+        filtered = shuffleArray(filtered);
+      }
+
+      sessionQuestions = filtered.map(q => {
+        const optsWithIndex = q.options.map((text, origIdx) => ({ text, origIdx }));
+        return {
+          ...q,
+          shuffledOptions: shouldShuffle ? shuffleArray(optsWithIndex) : optsWithIndex
+        };
+      });
+
+      document.getElementById('quiz-count-label').textContent = sessionQuestions.length;
+      const mins = Number(document.getElementById('quiz-timer-select').value);
+      secondsRemaining = mins * 60;
+      secondsElapsed = 0;
+      document.getElementById('timer-display').textContent = mins > 0 ? `⏱ ${formatTime(secondsRemaining)}` : '⏱ Không giới hạn';
+      renderQuiz();
+    }
+
+    function startTimer() {
+      stopTimer();
+      const mins = Number(document.getElementById('quiz-timer-select').value);
+      if (mins === 0) {
+        alert('Bạn đang chọn "Không giới hạn giờ". Hãy chọn 15, 30, 45 hoặc 60 phút để bắt đầu đếm ngược.');
+        return;
+      }
+      if (secondsRemaining <= 0) secondsRemaining = mins * 60;
+      document.getElementById('global-timer-pill').classList.remove('hidden');
+      document.getElementById('global-timer-pill').classList.add('flex');
+      document.getElementById('btn-start-timer').textContent = '⏸ Đang tính giờ...';
+
+      timerInterval = setInterval(() => {
+        secondsRemaining--;
+        secondsElapsed++;
+        const formatted = formatTime(Math.max(0, secondsRemaining));
+        document.getElementById('timer-display').textContent = `⏱ ${formatted}`;
+        document.getElementById('global-timer-text').textContent = formatted;
+        if (secondsRemaining <= 60) {
+          document.getElementById('timer-display').classList.add('text-rose-600', 'timer-warning');
+        }
+        if (secondsRemaining <= 0) {
+          stopTimer();
+          alert('Hết giờ làm bài! Hệ thống sẽ tự động nộp và chấm điểm.');
+          submitAndGrade();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const btn = document.getElementById('btn-start-timer');
+      if (btn) btn.textContent = '▶ Bắt đầu tính giờ';
+      document.getElementById('timer-display')?.classList.remove('text-rose-600', 'timer-warning');
+      document.getElementById('global-timer-pill').classList.add('hidden');
+      document.getElementById('global-timer-pill').classList.remove('flex');
+    }
+
+    function selectAnswer(qId, origIdx) {
+      if (isGraded) return;
+      userAnswers[qId] = origIdx;
+      localStorage.setItem('info6011_v2_answers', JSON.stringify(userAnswers));
+      updateHeaderBadge();
+      renderQuiz();
     }
 
     function renderQuiz() {
-      const list = getFilteredQuiz();
       const instant = document.getElementById('toggle-instant-feedback').checked;
+      const showDetail = instant || isGraded;
       const container = document.getElementById('quiz-container');
-      container.innerHTML = list.map(q => {
-        const picked = userAnswers[q.id];
+
+      container.innerHTML = sessionQuestions.map((q, qIndex) => {
+        const pickedOrigIdx = userAnswers[q.id];
+        const isAnswered = pickedOrigIdx !== undefined;
+        const isCorrect = isAnswered && pickedOrigIdx === q.answer;
+
         return `
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div id="q-card-${q.id}" class="bg-white rounded-2xl p-5 shadow-sm border ${isGraded ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-[#0f2b5b] text-white text-xs font-bold">Câu ${q.id}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#0f2b5b] text-white text-xs font-bold">Câu ${qIndex + 1}</span>
                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium">${q.chapterName}</span>
                 <span class="px-2 py-0.5 rounded-md ${q.level === 'NB' ? 'bg-emerald-50 text-emerald-700' : q.level === 'TH' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'} text-xs font-semibold">${q.level}</span>
               </div>
               <span class="text-xs text-slate-400">Nguồn: ${q.source}</span>
             </div>
+
             <p class="font-semibold text-sm sm:text-base text-slate-800 mb-3">${q.question}</p>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${q.options.map((opt, idx) => {
+              ${q.shuffledOptions.map((optObj, displayIdx) => {
+                const isThisPicked = pickedOrigIdx === optObj.origIdx;
+                const isThisCorrect = optObj.origIdx === q.answer;
                 let cls = 'border-slate-200 hover:bg-sky-50 hover:border-sky-300';
-                if (picked === idx) {
-                  if (instant) {
-                    cls = idx === q.answer ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900';
-                  } else {
-                    cls = 'border-sky-600 bg-sky-50 text-sky-900';
-                  }
-                } else if (instant && picked !== undefined && idx === q.answer) {
-                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+
+                if (showDetail && isAnswered) {
+                  if (isThisCorrect) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                  else if (isThisPicked) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+                } else if (isGraded && isThisCorrect) {
+                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                } else if (isThisPicked) {
+                  cls = 'border-sky-600 bg-sky-50 text-sky-900 font-medium';
                 }
+
                 return `
-                  <button onclick="selectAnswer(${q.id}, ${idx})" class="text-left p-3 rounded-xl border text-sm transition flex items-start gap-2.5 ${cls}">
-                    <span class="font-bold shrink-0">${LETTERS[idx]}.</span>
-                    <span>${opt}</span>
+                  <button onclick="selectAnswer(${q.id}, ${optObj.origIdx})" class="text-left p-3 rounded-xl border text-sm transition flex items-start gap-2.5 ${cls}">
+                    <span class="font-bold shrink-0">${LETTERS[displayIdx]}.</span>
+                    <span>${optObj.text}</span>
                   </button>
                 `;
               }).join('')}
             </div>
-            ${instant && picked !== undefined ? `
-              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
-                <div><b>Giải thích:</b> ${q.explanation}</div>
-                <div class="text-amber-700"><b>Mẹo/Bẫy:</b> ${q.tip}</div>
+
+            ${showDetail && (isAnswered || isGraded) ? `
+              <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                <div class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${isCorrect ? '✓ Chính xác!' : (isAnswered ? '✗ Chưa chính xác' : '• Chưa chọn đáp án')}
+                </div>
+                <div class="text-slate-700"><b>Giải thích chi tiết:</b> ${q.explanation}</div>
+                <div class="text-amber-700"><b>Phân tích bẫy &amp; Mẹo nhớ:</b> ${q.tip}</div>
               </div>
             ` : ''}
           </div>
@@ -628,31 +671,64 @@
       }).join('');
     }
 
-    function selectAnswer(qId, idx) {
-      userAnswers[qId] = idx;
-      localStorage.setItem('info6011_answers', JSON.stringify(userAnswers));
-      updateHeaderBadge();
+    function submitAndGrade() {
+      stopTimer();
+      isGraded = true;
+      const total = sessionQuestions.length;
+      let correct = 0;
+      let unanswered = 0;
+      sessionQuestions.forEach(q => {
+        const picked = userAnswers[q.id];
+        if (picked === undefined) unanswered++;
+        else if (picked === q.answer) correct++;
+      });
+      const score = total ? ((correct / total) * 10).toFixed(2) : '0.00';
+      localStorage.setItem('info6011_v2_lastscore', score);
+
+      document.getElementById('res-score').textContent = score;
+      document.getElementById('res-detail').textContent = `Đúng ${correct}/${total} câu • Sai: ${total - correct - unanswered} câu • Chưa làm: ${unanswered} câu • Thời gian: ${formatTime(secondsElapsed)}`;
+      document.getElementById('result-banner').classList.remove('hidden');
       renderQuiz();
+      document.getElementById('result-banner').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function shuffleCurrentQuiz() {
-      for (let i = displayedQuestions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [displayedQuestions[i], displayedQuestions[j]] = [displayedQuestions[j], displayedQuestions[i]];
+    function scrollToFirstWrong() {
+      const wrongQ = sessionQuestions.find(q => userAnswers[q.id] !== q.answer);
+      if (wrongQ) {
+        document.getElementById(`q-card-${wrongQ.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      renderQuiz();
     }
 
     function resetProgress() {
-      if (confirm('Xóa toàn bộ tiến độ làm bài 200 câu để làm lại từ đầu?')) {
+      if (confirm('Xóa toàn bộ tiến độ làm bài và điểm thi để làm lại từ đầu?')) {
         userAnswers = {};
-        localStorage.removeItem('info6011_answers');
-        displayedQuestions = [...QUESTIONS];
+        localStorage.removeItem('info6011_v2_answers');
+        localStorage.removeItem('info6011_v2_lastscore');
         renderDashboard();
       }
     }
 
-    // ===================== ANSWER KEY (PART 2) =====================
+    // ===================== GLOSSARY =====================
+    function renderGlossary() {
+      const kw = (document.getElementById('glossary-search').value || '').toLowerCase();
+      const ch = document.getElementById('glossary-ch-filter').value;
+      const list = GLOSSARY.filter(g =>
+        (ch === 'all' || g.ch === Number(ch)) &&
+        (!kw || g.term.toLowerCase().includes(kw) || g.vi.toLowerCase().includes(kw) || g.desc.toLowerCase().includes(kw))
+      );
+      document.getElementById('glossary-grid').innerHTML = list.map(g => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-sky-300 transition">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h3 class="font-bold text-sm text-[#0f2b5b]">${g.term}</h3>
+            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">Ch.${g.ch}</span>
+          </div>
+          <div class="text-xs font-semibold text-emerald-700 mb-1.5">${g.vi}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${g.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // ===================== ANSWER KEY =====================
     function renderAnswerKey() {
       const ch = document.getElementById('key-chapter-filter').value;
       const list = QUESTIONS.filter(q => ch === 'all' || q.chapter === Number(ch));
@@ -663,27 +739,6 @@
           <td class="px-4 py-2.5 text-xs font-semibold text-slate-600">${q.level}</td>
           <td class="px-4 py-2.5 text-xs text-slate-500">${q.source}</td>
         </tr>
-      `).join('');
-    }
-
-    // ===================== EXPLANATIONS (PART 3) =====================
-    function renderExplanations() {
-      const ch = document.getElementById('exp-chapter-filter').value;
-      const kw = (document.getElementById('exp-search').value || '').toLowerCase();
-      const list = QUESTIONS.filter(q =>
-        (ch === 'all' || q.chapter === Number(ch)) &&
-        (!kw || q.question.toLowerCase().includes(kw) || q.explanation.toLowerCase().includes(kw) || q.source.toLowerCase().includes(kw))
-      );
-      document.getElementById('explanations-container').innerHTML = list.map(q => `
-        <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200 text-sm">
-          <div class="flex flex-wrap justify-between gap-2 mb-1.5">
-            <span class="font-bold text-[#0f2b5b]">Câu ${q.id} • Đáp án đúng: <span class="text-emerald-600">${LETTERS[q.answer]}</span> (${q.level})</span>
-            <span class="text-xs text-slate-400">Nguồn: ${q.source}</span>
-          </div>
-          <p class="font-medium text-slate-800 mb-1.5">${q.question}</p>
-          <p class="text-xs text-slate-600"><b>Lý do đúng:</b> ${q.explanation}</p>
-          <p class="text-xs text-amber-700 mt-1"><b>Phân tích bẫy / Mẹo nhớ:</b> ${q.tip}</p>
-        </div>
       `).join('');
     }
 
